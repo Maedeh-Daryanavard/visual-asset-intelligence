@@ -1,3 +1,4 @@
+
 # Visual Asset Intelligence
 
 An explainable, context-aware multimodal AI platform for visual asset retrieval, recommendation, and intelligent decision-making.
@@ -18,9 +19,167 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - Efficient model serving and performance monitoring.
 - Reproducible, containerized, and cloud-ready deployment.
 
-## Planned Technology Stack
+## Current Features
 
-Python, PyTorch, DINOv2, CLIP, FastAPI, Qdrant, PostgreSQL, LLMs, RAG, SHAP, LIME, MLflow, Docker, GitHub Actions, and Microsoft Azure.
+- Modular Python package architecture.
+- FastAPI backend with root and health-check endpoints.
+- Interactive API documentation using Swagger UI.
+- Automated API testing with Pytest.
+- Code quality and formatting checks using Ruff.
+- Continuous integration using GitHub Actions.
+- Docker image builds and container smoke testing.
+- API readiness checks and retry mechanisms.
+- Native Python development without requiring local Docker installation.
+
+## Technology Stack
+
+### Currently Implemented
+
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| API Development | FastAPI, Uvicorn, Swagger UI |
+| Automated Testing | Pytest, HTTPX |
+| Code Quality | Ruff |
+| Version Control | Git, GitHub |
+| Continuous Integration | GitHub Actions |
+| Containerization | Docker |
+
+### Planned Technologies
+
+| Category | Technologies |
+|---|---|
+| Computer Vision and Deep Learning | PyTorch, DINOv2, CLIP |
+| Vector Database | Qdrant |
+| Structured Data Management | PostgreSQL, SQLAlchemy |
+| Multimodal AI and Reasoning | LLMs, VLMs, RAG |
+| Explainable AI | SHAP, LIME, Counterfactual Explanations |
+| Model Management and MLOps | MLflow |
+| User Interface | Streamlit |
+| Cloud Deployment | Microsoft Azure |
+
+## Getting Started
+
+### Requirements
+
+- Python 3.11
+- Git
+- Docker (optional for local development)
+
+### Local Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Maedeh-Daryanavard/visual-asset-intelligence.git
+cd visual-asset-intelligence
+```
+
+Create a virtual environment on Windows:
+
+```powershell
+py -3.11 -m venv .venv
+```
+
+Activate the environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the project and development dependencies:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Run the application:
+
+```bash
+python -m uvicorn visual_asset_intelligence.main:app --reload
+```
+
+The API is available at:
+
+http://127.0.0.1:8000
+
+Interactive API documentation:
+
+http://127.0.0.1:8000/docs
+
+### API Endpoints
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Application information |
+| `/health` | GET | Service health check |
+| `/docs` | GET | Interactive API documentation |
+
+## Automated Testing
+
+Run the automated test suite:
+
+```bash
+python -m pytest -v
+```
+
+## Code Quality
+
+Run linting and formatting checks:
+
+```bash
+python -m ruff check .
+python -m ruff format --check .
+```
+
+Apply automatic formatting:
+
+```bash
+python -m ruff format .
+```
+
+## Continuous Integration
+
+GitHub Actions automatically performs:
+
+- Dependency installation.
+- Code quality and formatting checks.
+- Automated API testing.
+- Docker image builds.
+- Container startup and readiness checks.
+- API endpoint smoke testing.
+- Container status and log inspection.
+
+The CI workflow runs in a Linux environment, independently of the local development operating system.
+
+## Containerization
+
+The project includes a Dockerfile for reproducible container-based execution.
+
+Local development does not require Docker Desktop. Docker builds and container smoke tests are performed in the GitHub Actions Linux environment.
+
+For environments with Docker installed, build the image:
+
+```bash
+docker build -t visual-asset-intelligence:0.1.0 .
+```
+
+Start the container:
+
+```bash
+docker run --name vai-api -d -p 127.0.0.1:8000:8000 visual-asset-intelligence:0.1.0
+```
+
+API documentation is available at:
+
+http://localhost:8000/docs
+
+Stop and remove the container:
+
+```bash
+docker stop vai-api
+docker rm vai-api
+```
 
 ## Development Roadmap
 
@@ -34,10 +193,14 @@ Python, PyTorch, DINOv2, CLIP, FastAPI, Qdrant, PostgreSQL, LLMs, RAG, SHAP, LIM
 
 ## Project Status
 
-Under active development. The initial focus is on establishing a modular software architecture, automated testing, and a reproducible development environment.
+Under active development.
+
+The initial development phase focuses on establishing a modular software architecture, automated testing, continuous integration, container validation, and a reproducible development environment.
+
+The next phase will introduce image ingestion, visual embedding extraction, vector databases, and similarity-based image retrieval.
 
 ## Author
 
-Maedeh Daryanavard Chounchenani
+**Maedeh Daryanavard Chounchenani**
 
 AI Researcher | Computer Vision | Machine Learning | Applied AI
