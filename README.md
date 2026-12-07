@@ -24,13 +24,13 @@ Python, PyTorch, DINOv2, CLIP, FastAPI, Qdrant, PostgreSQL, LLMs, RAG, SHAP, LIM
 
 ## Development Roadmap
 
-- [ ] Phase 0 — Software Engineering Foundation
-- [ ] Phase 1 — Visual Retrieval MVP
-- [ ] Phase 2 — Context-Aware Recommendation
-- [ ] Phase 3 — Multimodal LLM and RAG
-- [ ] Phase 4 — Explainable AI
-- [ ] Phase 5 — Advanced MLOps and Model Serving
-- [ ] Phase 6 — Cloud Deployment
+- [ ] Phase 0 - Software Engineering Foundation
+- [ ] Phase 1 - Visual Retrieval MVP
+- [ ] Phase 2 - Context-Aware Recommendation
+- [ ] Phase 3 - Multimodal LLM and RAG
+- [ ] Phase 4 - Explainable AI
+- [ ] Phase 5 - Advanced MLOps and Model Serving
+- [ ] Phase 6 - Cloud Deployment
 
 ## Project Status
 
