@@ -327,7 +327,7 @@ docker rm vai-api
 ## Development Roadmap
 
 - [x] Phase 0 - Software Engineering Foundation
-- [ ] Phase 1 - Visual Retrieval MVP
+- [x] Phase 1 - Visual Retrieval MVP
 - [ ] Phase 2 - Context-Aware Recommendation
 - [ ] Phase 3 - Multimodal LLM and RAG
 - [ ] Phase 4 - Explainable AI
@@ -343,7 +343,19 @@ The project now includes a modular Python architecture, a functional FastAPI bac
 The next development phase focuses on image ingestion, visual embedding extraction, vector databases, and similarity-based image retrieval.
 
 Local development does not require Docker Desktop.
+## Project Status
 
+**Phase 1 - Visual Retrieval MVP: Completed**
+
+The platform supports validated image ingestion,
+self-supervised visual representation extraction,
+persistent vector storage, similarity-based image
+retrieval, metadata filtering, REST API access,
+and performance evaluation.
+
+The next development phase focuses on scene-aware
+image aesthetic assessment, multimodal retrieval,
+and context-aware recommendation.
 
 ## Author
 
