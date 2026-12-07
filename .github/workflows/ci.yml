@@ -142,3 +142,25 @@ jobs:
 
       - name: Run computer vision tests
         run: python -m pytest tests/test_embeddings.py -v
+
+  retrieval-tests:
+    name: Vector Database and Retrieval Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install retrieval dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,retrieval]"
+
+      - name: Run retrieval tests
+        run: python -m pytest tests/test_retrieval.py -v
