@@ -1,0 +1,52 @@
+
+# Version control
+.git/
+.github/
+
+# Local development environment
+.venv/
+venv/
+.vscode/
+.idea/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Datasets and uploaded images
+data/
+datasets/
+uploads/
+
+# Model weights and checkpoints
+weights/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Generated outputs
+outputs/
+artifacts/
+logs/
+cache/
+mlruns/
+qdrant_storage/
+
+# Jupyter notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# Operating system files
+Thumbs.db
+.DS_Store
