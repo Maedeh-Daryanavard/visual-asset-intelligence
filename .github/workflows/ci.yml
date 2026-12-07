@@ -20,13 +20,14 @@ jobs:
   quality-and-tests:
     name: Code Quality and Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -48,10 +49,11 @@ jobs:
     name: Docker Build and Smoke Test
     runs-on: ubuntu-latest
     needs: quality-and-tests
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Build Docker image
         run: |
@@ -64,14 +66,45 @@ jobs:
             -p 127.0.0.1:8000:8000 \
             visual-asset-intelligence:ci
 
+      - name: Wait for API readiness
+        run: |
+          for attempt in $(seq 1 30); do
+            echo "Health check attempt $attempt/30"
+
+            if curl --fail --silent --show-error \
+              --max-time 5 \
+              http://127.0.0.1:8000/health; then
+              echo ""
+              echo "API is ready."
+              exit 0
+            fi
+
+            if [ "$(docker inspect -f '{{.State.Running}}' vai-api)" != "true" ]; then
+              echo "Container stopped unexpectedly."
+              docker logs vai-api
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          echo "API failed to become ready."
+          docker logs vai-api
+          exit 1
+
       - name: Test API health endpoint
         run: |
-          curl --fail \
-            --retry 10 \
-            --retry-connrefused \
-            --retry-delay 3 \
-            --max-time 5 \
+          curl --fail --silent --show-error \
             http://127.0.0.1:8000/health
+
+      - name: Test root endpoint
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8000/
+
+      - name: Show container status
+        if: always()
+        run: docker ps -a
 
       - name: Show container logs
         if: always()
