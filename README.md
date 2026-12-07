@@ -1,5 +1,23 @@
-# visual-asset-intelligence
+
+# Visual Asset Intelligence
+
 An explainable, context-aware multimodal AI platform for visual asset retrieval, recommendation, and intelligent decision-making.
+
+## Overview
+
+Visual Asset Intelligence aims to transform unstructured image collections into searchable and actionable visual knowledge using computer vision, multimodal AI, structured data analytics, and explainable recommendation systems.
+
+The project builds on research in scene-aware image aesthetic quality assessment, adaptive deep learning, and computationally efficient AI models, extending these concepts toward production-oriented AI applications.
+
+## Project Objectives
+
+- Visual similarity search using pretrained vision models.
+- Context-aware image analysis and recommendation.
+- Multimodal retrieval and natural language interaction.
+- Explainable AI and counterfactual visual analysis.
+- AI-driven reasoning over structured and unstructured data.
+- Efficient model serving and performance monitoring.
+- Reproducible, containerized, and cloud-ready deployment.
 
 ## Current Features
 
@@ -9,7 +27,36 @@ An explainable, context-aware multimodal AI platform for visual asset retrieval,
 - Automated API testing with Pytest.
 - Code quality and formatting checks using Ruff.
 - Continuous integration using GitHub Actions.
-- Docker build and container smoke-test workflow.
+- Docker image builds and container smoke testing.
+- API readiness checks and retry mechanisms.
+- Native Python development without requiring local Docker installation.
+
+## Technology Stack
+
+### Currently Implemented
+
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| API Development | FastAPI, Uvicorn, Swagger UI |
+| Automated Testing | Pytest, HTTPX |
+| Code Quality | Ruff |
+| Version Control | Git, GitHub |
+| Continuous Integration | GitHub Actions |
+| Containerization | Docker |
+
+### Planned Technologies
+
+| Category | Technologies |
+|---|---|
+| Computer Vision and Deep Learning | PyTorch, DINOv2, CLIP |
+| Vector Database | Qdrant |
+| Structured Data Management | PostgreSQL, SQLAlchemy |
+| Multimodal AI and Reasoning | LLMs, VLMs, RAG |
+| Explainable AI | SHAP, LIME, Counterfactual Explanations |
+| Model Management and MLOps | MLflow |
+| User Interface | Streamlit |
+| Cloud Deployment | Microsoft Azure |
 
 ## Getting Started
 
@@ -28,13 +75,13 @@ git clone https://github.com/Maedeh-Daryanavard/visual-asset-intelligence.git
 cd visual-asset-intelligence
 ```
 
-Create a virtual environment:
+Create a virtual environment on Windows:
 
 ```powershell
 py -3.11 -m venv .venv
 ```
 
-Activate the environment on Windows:
+Activate the environment:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -52,44 +99,108 @@ Run the application:
 python -m uvicorn visual_asset_intelligence.main:app --reload
 ```
 
+The API is available at:
+
+http://127.0.0.1:8000
+
+Interactive API documentation:
+
+http://127.0.0.1:8000/docs
+
 ### API Endpoints
 
-| Endpoint | Description |
-|---|---|
-| `/` | Application information |
-| `/health` | Service health check |
-| `/docs` | Interactive API documentation |
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Application information |
+| `/health` | GET | Service health check |
+| `/docs` | GET | Interactive API documentation |
 
-### Automated Testing
+## Automated Testing
+
+Run the automated test suite:
 
 ```bash
 python -m pytest -v
 ```
 
-### Code Quality
+## Code Quality
+
+Run linting and formatting checks:
 
 ```bash
 python -m ruff check .
 python -m ruff format --check .
 ```
 
-### Continuous Integration
+Apply automatic formatting:
 
-GitHub Actions automatically performs dependency installation, code quality checks, automated testing, Docker image builds, and container smoke testing.
+```bash
+python -m ruff format .
+```
 
-### Containerization
+## Continuous Integration
+
+GitHub Actions automatically performs:
+
+- Dependency installation.
+- Code quality and formatting checks.
+- Automated API testing.
+- Docker image builds.
+- Container startup and readiness checks.
+- API endpoint smoke testing.
+- Container status and log inspection.
+
+The CI workflow runs in a Linux environment, independently of the local development operating system.
+
+## Containerization
 
 The project includes a Dockerfile for reproducible container-based execution.
 
-Local development does not require Docker. Docker builds and container smoke tests are configured to run in the GitHub Actions Linux environment.
+Local development does not require Docker Desktop. Docker builds and container smoke tests are performed in the GitHub Actions Linux environment.
 
-For environments with Docker installed:
+For environments with Docker installed, build the image:
 
 ```bash
 docker build -t visual-asset-intelligence:0.1.0 .
+```
+
+Start the container:
+
+```bash
 docker run --name vai-api -d -p 127.0.0.1:8000:8000 visual-asset-intelligence:0.1.0
 ```
 
 API documentation is available at:
 
 http://localhost:8000/docs
+
+Stop and remove the container:
+
+```bash
+docker stop vai-api
+docker rm vai-api
+```
+
+## Development Roadmap
+
+- [ ] Phase 0 - Software Engineering Foundation
+- [ ] Phase 1 - Visual Retrieval MVP
+- [ ] Phase 2 - Context-Aware Recommendation
+- [ ] Phase 3 - Multimodal LLM and RAG
+- [ ] Phase 4 - Explainable AI
+- [ ] Phase 5 - Advanced MLOps and Model Serving
+- [ ] Phase 6 - Cloud Deployment
+
+## Project Status
+
+Under active development.
+
+The initial development phase focuses on establishing a modular software architecture, automated testing, continuous integration, container validation, and a reproducible development environment.
+
+The next phase will introduce image ingestion, visual embedding extraction, vector databases, and similarity-based image retrieval.
+
+## Author
+
+**Maedeh Daryanavard Chounchenani**
+
+AI Researcher | Computer Vision | Machine Learning | Applied AI

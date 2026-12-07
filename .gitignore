@@ -217,6 +217,57 @@ tempCodeRunnerFile.py
 # Marimo
 marimo/_static/
 marimo/_lsp/
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Datasets and local assets
+/data/
+/datasets/
+/uploads/
+
+# Model checkpoints
+/weights/
+/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Generated outputs
+/outputs/
+/artifacts/
+/logs/
+/cache/
+/mlruns/
+/qdrant_storage/
+
+# Python cache
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Operating system
+Thumbs.db
+.DS_Store
 __marimo__/
 
 # Streamlit
