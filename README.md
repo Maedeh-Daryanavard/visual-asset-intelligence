@@ -37,6 +37,12 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - Structured image metadata extraction using Pydantic.
 - Command-line batch image ingestion.
 - Automated image ingestion tests.
+- Self-supervised visual representation extraction using DINOv2.
+- Pretrained ViT-S/14 foundation model integration.
+- L2-normalized 384-dimensional visual embeddings.
+- CPU-based batch inference.
+- Inference latency, throughput, and memory benchmarking.
+- Automated visual embedding pipeline tests.
 
 ## Technology Stack
 | Image Processing and Data Validation | Pillow, Pydantic |
@@ -52,12 +58,16 @@ The project builds on research in scene-aware image aesthetic quality assessment
 | Continuous Integration | GitHub Actions |
 | Containerization | Docker |
 | Dependency Management | Dependabot |
+| Computer Vision | PyTorch, Torchvision, DINOv2 |
+| Foundation Models | Hugging Face Transformers |
+| Numerical Computing | NumPy |
+| Performance Benchmarking | Psutil, Python |
 
 ### Planned Technologies
 
 | Category | Technologies |
 |---|---|
-| Computer Vision and Deep Learning | PyTorch, DINOv2, CLIP |
+| Computer Vision and Deep Learning | CLIP |
 | Vector Database | Qdrant |
 | Structured Data Management | PostgreSQL, SQLAlchemy |
 | Multimodal AI and Reasoning | LLMs, VLMs, RAG |
@@ -144,6 +154,42 @@ python scripts/ingest_images.py --input-dir data/raw/images --output outputs/ima
 The pipeline validates images, extracts structured metadata, detects exact duplicate files using SHA-256, and skips corrupted images.
 
 Datasets and generated metadata are excluded from version control.
+
+## Visual Embedding Extraction
+
+The platform uses a pretrained DINOv2 ViT-S/14 model to
+extract normalized 384-dimensional visual embeddings.
+
+### Install Computer Vision Dependencies
+
+```bash
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[dev,vision]"
+```
+
+### Extract Visual Embeddings
+
+```bash
+python scripts/extract_embeddings.py --batch-size 4
+```
+
+Embeddings and associated metadata are saved to:
+
+- `outputs/embeddings/vectors.npy`
+- `outputs/embeddings/metadata.json`
+
+The model is downloaded automatically during its first use.
+
+### CPU Performance Benchmark
+
+```bash
+python benchmarks/benchmark_dinov2.py --num-images 20 --threads 4
+```
+
+The benchmark reports inference latency, throughput, model
+loading time, and sampled process memory usage.
+
+No model training or GPU is required.
 
 ## Automated Testing
 
