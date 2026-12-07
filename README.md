@@ -31,9 +31,15 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - API readiness checks and retry mechanisms.
 - Native Python development without requiring local Docker installation.
 - Automated dependency version management using Dependabot.
+- Image ingestion and validation pipeline.
+- Corrupted image detection and file safety checks.
+- SHA-256-based exact duplicate detection.
+- Structured image metadata extraction using Pydantic.
+- Command-line batch image ingestion.
+- Automated image ingestion tests.
 
 ## Technology Stack
-
+| Image Processing and Data Validation | Pillow, Pydantic |
 ### Currently Implemented
 
 | Category | Technologies |
@@ -116,6 +122,28 @@ http://127.0.0.1:8000/docs
 | `/` | GET | Application information |
 | `/health` | GET | Service health check |
 | `/docs` | GET | Interactive API documentation |
+
+## Image Ingestion
+
+Place local images inside:
+
+`data/raw/images/`
+
+Run the image ingestion pipeline:
+
+```bash
+python scripts/ingest_images.py
+```
+
+Alternatively, specify custom input and output paths:
+
+```bash
+python scripts/ingest_images.py --input-dir data/raw/images --output outputs/image_metadata.json
+```
+
+The pipeline validates images, extracts structured metadata, detects exact duplicate files using SHA-256, and skips corrupted images.
+
+Datasets and generated metadata are excluded from version control.
 
 ## Automated Testing
 
