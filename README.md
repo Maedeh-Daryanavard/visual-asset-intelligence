@@ -30,6 +30,7 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - Docker image builds and container smoke testing.
 - API readiness checks and retry mechanisms.
 - Native Python development without requiring local Docker installation.
+- Automated dependency version management using Dependabot.
 
 ## Technology Stack
 
@@ -44,6 +45,7 @@ The project builds on research in scene-aware image aesthetic quality assessment
 | Version Control | Git, GitHub |
 | Continuous Integration | GitHub Actions |
 | Containerization | Docker |
+| Dependency Management | Dependabot |
 
 ### Planned Technologies
 
@@ -181,9 +183,10 @@ docker stop vai-api
 docker rm vai-api
 ```
 
+
 ## Development Roadmap
 
-- [ ] Phase 0 - Software Engineering Foundation
+- [x] Phase 0 - Software Engineering Foundation
 - [ ] Phase 1 - Visual Retrieval MVP
 - [ ] Phase 2 - Context-Aware Recommendation
 - [ ] Phase 3 - Multimodal LLM and RAG
@@ -193,11 +196,14 @@ docker rm vai-api
 
 ## Project Status
 
-Under active development.
+**Phase 0 - Software Engineering Foundation: Completed**
 
-The initial development phase focuses on establishing a modular software architecture, automated testing, continuous integration, container validation, and a reproducible development environment.
+The project now includes a modular Python architecture, a functional FastAPI backend, automated API testing, code quality checks, continuous integration, CI-based Docker container validation, and automated dependency management.
 
-The next phase will introduce image ingestion, visual embedding extraction, vector databases, and similarity-based image retrieval.
+The next development phase focuses on image ingestion, visual embedding extraction, vector databases, and similarity-based image retrieval.
+
+Local development does not require Docker Desktop.
+
 
 ## Author
 
