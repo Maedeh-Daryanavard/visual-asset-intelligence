@@ -43,6 +43,13 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - CPU-based batch inference.
 - Inference latency, throughput, and memory benchmarking.
 - Automated visual embedding pipeline tests.
+- Persistent vector storage using Qdrant.
+- Deterministic asset identifiers and idempotent indexing.
+- Cosine similarity-based visual retrieval.
+- Top-K image search with metadata filtering.
+- REST API endpoints for visual similarity search.
+- Retrieval correctness and query latency evaluation.
+- Automated vector database and retrieval tests.
 
 ## Technology Stack
 | Image Processing and Data Validation | Pillow, Pydantic |
@@ -62,13 +69,16 @@ The project builds on research in scene-aware image aesthetic quality assessment
 | Foundation Models | Hugging Face Transformers |
 | Numerical Computing | NumPy |
 | Performance Benchmarking | Psutil, Python |
+| Vector Database | Qdrant |
+| Visual Retrieval | Cosine Similarity, Top-K Search |
+| Vector Indexing | Batch Upsert, UUID |
 
 ### Planned Technologies
 
 | Category | Technologies |
 |---|---|
 | Computer Vision and Deep Learning | CLIP |
-| Vector Database | Qdrant |
+| Vector Database |
 | Structured Data Management | PostgreSQL, SQLAlchemy |
 | Multimodal AI and Reasoning | LLMs, VLMs, RAG |
 | Explainable AI | SHAP, LIME, Counterfactual Explanations |
@@ -191,6 +201,61 @@ loading time, and sampled process memory usage.
 
 No model training or GPU is required.
 
+## Visual Similarity Search
+
+The platform uses Qdrant to store and retrieve
+384-dimensional DINOv2 visual embeddings.
+
+### Install Retrieval Dependencies
+
+```bash
+python -m pip install -e ".[dev,retrieval]"
+```
+
+### Index Extracted Embeddings
+
+```bash
+python scripts/index_embeddings.py
+```
+
+### Search Similar Images
+
+```bash
+python scripts/search_images.py --image path/to/image.jpg --top-k 5
+```
+
+The query image must already be indexed.
+
+### Retrieval API
+
+```bash
+python -m uvicorn visual_asset_intelligence.main:app
+```
+
+Open the interactive API documentation:
+
+http://127.0.0.1:8000/docs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /retrieval/stats | Vector database statistics |
+| POST | /retrieval/search | Visual similarity search |
+
+### Retrieval Evaluation
+
+```bash
+python benchmarks/evaluate_retrieval.py --top-k 5 --num-queries 20
+```
+
+The evaluation measures agreement with exact cosine
+similarity search, query latency, and throughput.
+
+Qdrant runs in persistent local mode. Docker is not
+required for local development.
+
+Only one process should access the local database
+directory at a time.
+
 ## Automated Testing
 
 Run the automated test suite:
@@ -198,6 +263,7 @@ Run the automated test suite:
 ```bash
 python -m pytest -v
 ```
+
 
 ## Code Quality
 
