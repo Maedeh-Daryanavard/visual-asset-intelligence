@@ -71,35 +71,20 @@ except ImportError:
 else:
     app.include_router(router)
 
-# from importlib.metadata import version
+try:
+    from visual_asset_intelligence.api.aesthetics import (
+        router as aesthetics_router,
+    )
+except ModuleNotFoundError as exc:
+    if exc.name not in {
+        "sqlalchemy",
+        "psycopg",
+        "pydantic_settings",
+        "python_multipart",
+        "multipart",
+    }:
+        raise
 
-# from fastapi import FastAPI
-
-# APP_VERSION = version("visual-asset-intelligence")
-
-# app = FastAPI(
-#     title="Visual Asset Intelligence API",
-#     description=(
-#         "An explainable and context-aware platform for visual asset intelligence."
-#     ),
-#     version=APP_VERSION,
-# )
-
-
-# @app.get("/")
-# def root() -> dict[str, str]:
-#     """Return basic application information."""
-#     return {
-#         "project": "Visual Asset Intelligence",
-#         "version": APP_VERSION,
-#         "message": "API is running",
-#     }
-
-
-# @app.get("/health")
-# def health_check() -> dict[str, str]:
-#     """Check whether the API process is healthy."""
-#     return {
-#         "status": "healthy",
-#         "service": "visual-asset-intelligence",
-#     }
+    logging.getLogger(__name__).info("Optional aesthetic API dependencies unavailable.")
+else:
+    app.include_router(aesthetics_router)

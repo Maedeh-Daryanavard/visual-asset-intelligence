@@ -225,7 +225,7 @@ venv/
 .env
 .env.*
 !.env.example
-
+.venv-smoke/
 # Datasets and local assets
 /data/
 /datasets/
@@ -239,7 +239,11 @@ venv/
 *.ckpt
 *.safetensors
 *.onnx
-
+# Local research materials
+research/
+notebooks/private/
+# Local model configuration
+configs/iaqa.local.json
 # Generated outputs
 /outputs/
 /artifacts/
