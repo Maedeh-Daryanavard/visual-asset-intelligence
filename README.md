@@ -59,6 +59,12 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - Configurable Top-K retrieval and similarity thresholds.
 - Secure local image thumbnail endpoints.
 - Independent frontend and backend architecture.
+- PostgreSQL-based structured metadata storage.
+- SQLAlchemy ORM and repository-based data access.
+- Environment-based database configuration.
+- Version-controlled database migrations using Alembic.
+- Idempotent metadata synchronization with Qdrant.
+- PostgreSQL integration tests using GitHub Actions.
 
 ## Technology Stack
 | Image Processing and Data Validation | Pillow, Pydantic |
@@ -84,6 +90,11 @@ The project builds on research in scene-aware image aesthetic quality assessment
 | Interactive Dashboard | Streamlit |
 | API Communication | REST, Requests |
 | Model Serving | Lazy Loading, CPU Inference |
+| Relational Database | PostgreSQL |
+| Object Relational Mapping | SQLAlchemy |
+| Database Driver | Psycopg |
+| Database Migrations | Alembic |
+| Configuration Management | Pydantic Settings |
 
 ### Planned Technologies
 
@@ -304,6 +315,46 @@ The dashboard supports:
 The frontend communicates with the backend through REST APIs.
 The DINOv2 model is loaded lazily during the first image search.
 
+## Structured Metadata Storage
+
+The platform uses PostgreSQL to manage structured
+visual asset metadata, while Qdrant stores visual
+embeddings and supports similarity search.
+
+### Database Setup
+
+1. Install PostgreSQL.
+2. Create a dedicated database and application user.
+3. Copy `.env.example` to `.env`.
+4. Configure the database credentials locally.
+
+Install database dependencies:
+
+```bash
+python -m pip install -e ".[dev,database,retrieval]"
+```
+
+Apply database migrations:
+
+```bash
+python -m alembic upgrade head
+```
+
+Synchronize image metadata:
+
+```bash
+python scripts/sync_metadata.py
+```
+
+PostgreSQL stores structured image metadata and
+embedding registration records.
+
+Qdrant remains responsible for vector storage
+and similarity-based retrieval.
+
+Database credentials must never be committed
+to the repository.
+
 ## Automated Testing
 
 Run the automated test suite:
@@ -410,3 +461,11 @@ and context-aware recommendation.
 **Maedeh Daryanavard Chounchenani**
 
 AI Researcher | Computer Vision | Machine Learning | Applied AI
+## License
+
+The source code of this project is licensed under the MIT License.
+
+Third-party models, datasets, and other external resources remain subject to their respective licenses and usage restrictions.
+
+See the [LICENSE](LICENSE) file for details.
+
