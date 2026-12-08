@@ -461,6 +461,7 @@ and context-aware recommendation.
 **Maedeh Daryanavard Chounchenani**
 
 AI Researcher | Computer Vision | Machine Learning | Applied AI
+
 ## License
 
 The source code of this project is licensed under the MIT License.
