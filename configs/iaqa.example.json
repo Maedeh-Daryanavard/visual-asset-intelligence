@@ -1,0 +1,27 @@
+{
+  "model_name": "scene-aware-vit",
+  "model_version": "research-v1",
+  "device": "cpu",
+  "checkpoint_path": "weights/iaqa/vit_small_patch14_dinov2_multicol_best.pt",
+  "scene_classifier_checkpoint": "weights/scene/best.pt",
+  "backbone": "vit_small_patch14_dinov2",
+  "image_size": 336,
+  "num_scenes": 10,
+  "num_attributes": 11,
+  "scene_embedding_dim": 128,
+  "use_tta": true,
+  "use_calibration": true,
+  "attribute_names": [
+    "BalancingElements",
+    "ColorHarmony",
+    "Content",
+    "DoF",
+    "Light",
+    "MotionBlur",
+    "Object",
+    "Repetition",
+    "RuleOfThirds",
+    "Symmetry",
+    "VividColor"
+  ]
+}

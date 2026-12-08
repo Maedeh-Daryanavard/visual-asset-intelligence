@@ -1,6 +1,7 @@
 """Application settings loaded from environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +36,16 @@ class Settings(BaseSettings):
             port=self.db_port,
             database=self.db_name,
         )
+
+    iaqa_enabled: bool = False
+    iaqa_device: str = "cpu"
+    iaqa_threads: int = 4
+
+    iaqa_checkpoint: Path = Path(
+        "weights/iaqa/vit_small_patch14_dinov2_multicol_best.pt"
+    )
+
+    scene_checkpoint: Path = Path("weights/scene/best.pt")
 
 
 @lru_cache

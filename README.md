@@ -66,6 +66,54 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - Idempotent metadata synchronization with Qdrant.
 - PostgreSQL integration tests using GitHub Actions.
 
+### Aesthetic Intelligence
+
+- Pretrained scene-aware image aesthetic assessment.
+- ResNet-18 scene classification across 10 categories.
+- DINOv2-based multi-task aesthetic prediction.
+- Overall aesthetic score and 11 attribute predictions.
+- Scene-conditioned prediction architecture.
+- Test-time augmentation and score calibration.
+- Lazy model loading and cached inference.
+- PostgreSQL prediction persistence and history.
+- Checkpoint-based model version identification.
+- REST API endpoints for aesthetic analysis.
+- Interactive Streamlit aesthetic dashboard.
+- CPU inference benchmarking.
+- Automated unit, API, and database tests.
+## Aesthetic Intelligence API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /aesthetics/model-info | Model configuration |
+| POST | /aesthetics/predict | Analyze uploaded image |
+| POST | /aesthetics/predict/{asset_id} | Analyze registered asset |
+| GET | /aesthetics/results/{asset_id} | Retrieve stored prediction |
+| GET | /aesthetics/stats | Prediction statistics |
+
+### Aesthetic Intelligence Dashboard
+
+![Aesthetic Intelligence Dashboard](docs/images/aesthetic-intelligence-demo.png)
+
+## Optional IAQA Model Setup
+
+Install the required dependencies:
+
+    python -m pip install -e ".[vision,iaqa,database,retrieval,dashboard]"
+
+Configure the local environment using `.env.example`.
+
+The research checkpoints must be obtained separately
+and placed in the configured local checkpoint paths.
+
+Enable the service by setting:
+
+    VAI_IAQA_ENABLED=true
+
+The IAQA service is disabled by default when
+research checkpoints are unavailable.
+
+
 ## Technology Stack
 | Image Processing and Data Validation | Pillow, Pydantic |
 ### Currently Implemented
@@ -378,6 +426,11 @@ Apply automatic formatting:
 ```bash
 python -m ruff format .
 ```
+## Documentation
+
+- [IAQA Model Card](docs/iaqa_model_card.md)
+- [Benchmark Results](docs/benchmarks.md)
+- [Research Reproducibility](docs/iaqa_reproducibility.md)
 
 ## Continuous Integration
 
@@ -455,6 +508,26 @@ and performance evaluation.
 The next development phase focuses on scene-aware
 image aesthetic assessment, multimodal retrieval,
 and context-aware recommendation.
+
+### Phase 2 — Context-Aware Recommendation
+
+- [x] PostgreSQL integration
+- [x] SQLAlchemy ORM and Alembic migrations
+- [x] Structured metadata synchronization
+- [x] Scene-aware IAQA model integration
+- [x] Overall aesthetic score prediction
+- [x] Aesthetic attribute prediction
+- [x] Scene classification
+- [x] Aesthetic REST API
+- [x] Aesthetic dashboard
+- [x] CPU inference benchmarking
+- [ ] CLIP multimodal embeddings
+- [ ] Text-to-image retrieval
+- [ ] Hybrid retrieval
+- [ ] Context-aware recommendation
+- [ ] User preference-based ranking
+- [ ] Recommendation evaluation
+- [ ] Release v0.2.0
 
 ## Author
 
