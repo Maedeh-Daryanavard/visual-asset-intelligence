@@ -29,6 +29,6 @@ class SearchResult(BaseModel):
 class SearchResponse(BaseModel):
     """Visual retrieval response."""
 
-    query_asset_id: str
+    query_asset_id: str | None = None
     count: int
     results: list[SearchResult]
