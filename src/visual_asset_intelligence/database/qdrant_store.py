@@ -149,6 +149,21 @@ class QdrantVectorStore:
             exact=True,
         ).count
 
+    def get_payload(self, asset_id: str) -> dict:
+        """Retrieve metadata for an indexed asset."""
+
+        records = self.client.retrieve(
+            collection_name=self.collection_name,
+            ids=[generate_point_id(asset_id)],
+            with_payload=True,
+            with_vectors=False,
+        )
+
+        if not records:
+            raise KeyError("Asset not found.")
+
+        return records[0].payload or {}
+
     def close(self) -> None:
         """Release database resources."""
 

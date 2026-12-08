@@ -8,6 +8,9 @@ An explainable, context-aware multimodal AI platform for visual asset retrieval,
 Visual Asset Intelligence aims to transform unstructured image collections into searchable and actionable visual knowledge using computer vision, multimodal AI, structured data analytics, and explainable recommendation systems.
 
 The project builds on research in scene-aware image aesthetic quality assessment, adaptive deep learning, and computationally efficient AI models, extending these concepts toward production-oriented AI applications.
+## Visual Search Demo
+
+![Visual Asset Intelligence Dashboard](docs/images/visual-search-demo.png)
 
 ## Project Objectives
 
@@ -50,6 +53,12 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - REST API endpoints for visual similarity search.
 - Retrieval correctness and query latency evaluation.
 - Automated vector database and retrieval tests.
+- Visual similarity search using newly uploaded images.
+- Lazy-loaded DINOv2 model serving.
+- Interactive Streamlit dashboard.
+- Configurable Top-K retrieval and similarity thresholds.
+- Secure local image thumbnail endpoints.
+- Independent frontend and backend architecture.
 
 ## Technology Stack
 | Image Processing and Data Validation | Pillow, Pydantic |
@@ -72,6 +81,9 @@ The project builds on research in scene-aware image aesthetic quality assessment
 | Vector Database | Qdrant |
 | Visual Retrieval | Cosine Similarity, Top-K Search |
 | Vector Indexing | Batch Upsert, UUID |
+| Interactive Dashboard | Streamlit |
+| API Communication | REST, Requests |
+| Model Serving | Lazy Loading, CPU Inference |
 
 ### Planned Technologies
 
@@ -255,6 +267,42 @@ required for local development.
 
 Only one process should access the local database
 directory at a time.
+
+## Interactive Visual Search Dashboard
+
+Install the required dependencies:
+
+```bash
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[dev,vision,retrieval,dashboard]"
+```
+
+Start the backend:
+
+```bash
+python -m uvicorn visual_asset_intelligence.main:app
+```
+
+In a separate terminal, start the dashboard:
+
+```bash
+python -m streamlit run frontend/app.py
+```
+
+Open http://localhost:8501.
+
+The dashboard supports:
+
+- Uploading new query images.
+- Visual similarity search.
+- Configurable Top-K retrieval.
+- Similarity threshold filtering.
+- Retrieved image previews.
+- Asset metadata inspection.
+- Backend and database status monitoring.
+
+The frontend communicates with the backend through REST APIs.
+The DINOv2 model is loaded lazily during the first image search.
 
 ## Automated Testing
 
