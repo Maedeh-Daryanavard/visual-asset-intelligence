@@ -253,7 +253,6 @@ jobs:
             tests/test_aesthetic_database.py \
             -v -rs
 
-
   iaqa-tests:
     name: Aesthetic Intelligence Tests
     runs-on: ubuntu-latest
@@ -262,7 +261,8 @@ jobs:
     env:
       VAI_IAQA_ENABLED: "false"
       VAI_RUN_DB_TESTS: "0"
-
+      VAI_DB_PASSWORD: "ci_placeholder_password"
+  
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
