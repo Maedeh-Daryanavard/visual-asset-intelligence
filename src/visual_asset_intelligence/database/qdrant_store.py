@@ -13,6 +13,10 @@ DEFAULT_STORAGE = "qdrant_storage"
 DEFAULT_MODEL = "facebook/dinov2-small"
 EMBEDDING_DIM = 384
 
+CLIP_COLLECTION = "visual_assets_clip"
+CLIP_MODEL = "openai/clip-vit-base-patch32"
+CLIP_EMBEDDING_DIM = 512
+
 
 def generate_point_id(asset_id: str) -> str:
     """Generate a deterministic UUID from an asset identifier."""
@@ -28,10 +32,11 @@ class QdrantVectorStore:
         collection_name: str = DEFAULT_COLLECTION,
         vector_size: int = EMBEDDING_DIM,
         client: QdrantClient | None = None,
+        model_name: str = DEFAULT_MODEL,
     ) -> None:
         self.collection_name = collection_name
         self.vector_size = vector_size
-
+        self.model_name = model_name
         self.client = (
             client if client is not None else QdrantClient(path=str(storage_path))
         )
@@ -93,7 +98,7 @@ class QdrantVectorStore:
             if (
                 record.vector_index != index
                 or record.embedding_dim != self.vector_size
-                or record.model_name != DEFAULT_MODEL
+                or record.model_name != self.model_name
                 or not record.normalized
             ):
                 raise ValueError("Incompatible embedding metadata.")

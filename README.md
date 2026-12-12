@@ -65,6 +65,17 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - Version-controlled database migrations using Alembic.
 - Idempotent metadata synchronization with Qdrant.
 - PostgreSQL integration tests using GitHub Actions.
+### Multimodal Visual Intelligence
+
+- CLIP-based image and text embedding extraction.
+- Shared 512-dimensional multimodal representation space.
+- Reusable embedding pipeline supporting DINOv2 and CLIP.
+- Independent Qdrant collections for visual and multimodal embeddings.
+- Deterministic asset identifiers across embedding models.
+- Idempotent vector indexing and metadata validation.
+- Initial text-to-image retrieval through a command-line demonstration.
+- CPU inference benchmarking across thread counts and batch sizes.
+- Automated unit and vector database integration tests.
 
 ### Aesthetic Intelligence
 
@@ -363,6 +374,50 @@ The dashboard supports:
 The frontend communicates with the backend through REST APIs.
 The DINOv2 model is loaded lazily during the first image search.
 
+### CLIP Multimodal Embeddings
+
+Extract CLIP embeddings:
+
+```bash
+python scripts/extract_clip_embeddings.py --threads 8 --batch-size 4
+```
+
+Index CLIP embeddings:
+
+```bash
+python scripts/index_clip_embeddings.py
+```
+
+Inspect vector database collections:
+
+```bash
+python scripts/inspect_vector_database.py
+```
+
+Run text-to-image retrieval:
+
+```bash
+python scripts/demo_text_search.py --query "A beautiful mountain landscape" --top-k 5
+```
+
+Benchmark CPU inference:
+
+```bash
+python benchmarks/benchmark_clip.py --threads 8 --batch-size 4 --num-images 20
+```
+
+### Preliminary CPU Performance
+
+| Metric | Result |
+|---|---:|
+| Mean image encoding latency | 55.38 ms |
+| Mean text encoding latency | 11.07 ms |
+| Batch image throughput | 30.46 images/s |
+| Sampled process RSS | 880.45 MiB |
+
+Measured using 8 CPU threads and a batch size of 4 on a local 20-image benchmark.
+
+See [Benchmark Documentation](docs/benchmarks.md) for experimental details and limitations.
 ## Structured Metadata Storage
 
 The platform uses PostgreSQL to manage structured
