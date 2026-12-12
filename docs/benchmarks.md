@@ -109,3 +109,50 @@ RAM (GiB): 15.69
 ### Limitations
 
 These preliminary benchmarks were conducted on a small image subset using a single local CPU environment. Image decoding is excluded from the reported encoding latency, while model preprocessing is included. Memory consumption represents sampled process RSS rather than exact peak memory. Results may vary across hardware configurations, software versions, concurrent workloads, and repeated experiments.
+
+## Semantic Text-to-Image REST API Benchmark
+
+The semantic retrieval API was evaluated on a CPU-only Windows environment using CLIP ViT-B/32 and a local Qdrant collection containing 20 indexed images.
+
+### Experimental Configuration
+
+- Five natural-language queries
+- One cold request per server configuration
+- Five warm-up requests
+- 50 measured sequential warm requests
+- Top-k: 5
+- HTTP REST API over localhost
+- Concurrency: 1
+
+### CPU Thread Comparison
+
+| CPU Threads | Cold HTTP (ms) | Mean HTTP (ms) | P95 HTTP (ms) | Encoding (ms) | Retrieval (ms) | Requests/s |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 6954.23 | 26.65 | 45.97 | 22.43 | 1.19 | 37.38 |
+| 4 | 6674.63 | 18.04 | 20.08 | 14.17 | 1.02 | 55.11 |
+| 8 | 6840.47 | 22.65 | 29.97 | 17.71 | 1.27 | 43.91 |
+
+### Findings
+
+Four CPU threads achieved the best observed online retrieval performance, with a mean end-to-end HTTP latency of 18.04 ms, a P95 latency of 20.08 ms, and a sequential throughput of approximately 55 requests per second.
+
+Compared with two threads, four threads reduced mean HTTP latency by 32.3% and P95 latency by 56.3%, while increasing sequential throughput by approximately 47.4%.
+
+The optimal configuration differed from offline CLIP image embedding extraction, demonstrating the importance of workload-specific CPU resource optimization.
+
+### Lazy Model Loading
+
+An initial smoke test measured an internal service latency of 7815.61 ms for the cold request and 17.79 ms for the subsequent warm request.
+
+This approximately 439-fold observed difference primarily reflects the elimination of repeated model initialization overhead rather than an improvement in the intrinsic computational speed of CLIP.
+
+### Recommended CPU Configuration
+
+| Workload | CPU Threads | Batch Size |
+|---|---:|---:|
+| Offline CLIP image extraction | 8 | 4 |
+| Online semantic retrieval | 4 | 1 |
+
+### Limitations
+
+These preliminary results were obtained using a small collection of 20 images, localhost communication, and sequential requests. They do not establish production-scale throughput, concurrent-user capacity, or semantic retrieval accuracy.

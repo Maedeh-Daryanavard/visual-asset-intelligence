@@ -101,6 +101,16 @@ The project builds on research in scene-aware image aesthetic quality assessment
 | POST | /aesthetics/predict/{asset_id} | Analyze registered asset |
 | GET | /aesthetics/results/{asset_id} | Retrieve stored prediction |
 | GET | /aesthetics/stats | Prediction statistics |
+### Semantic Text-to-Image Retrieval
+
+- Natural-language image retrieval using CLIP ViT-B/32.
+- Persistent 512-dimensional CLIP embeddings.
+- Shared Qdrant client for DINOv2 and CLIP collections.
+- Lazy model loading and thread-safe inference.
+- REST API with query validation, top-k retrieval, and similarity filtering.
+- PostgreSQL integration for multimodal embedding metadata.
+- CPU performance benchmarking with end-to-end HTTP latency measurements.
+- Automated unit and integration testing.
 
 ### Aesthetic Intelligence Dashboard
 
@@ -224,7 +234,8 @@ http://127.0.0.1:8000/docs
 | `/` | GET | Application information |
 | `/health` | GET | Service health check |
 | `/docs` | GET | Interactive API documentation |
-
+| GET | `/retrieval/semantic-stats` | CLIP collection and runtime statistics |
+| POST | `/retrieval/search-by-text` | Natural-language image retrieval |
 ## Image Ingestion
 
 Place local images inside:
@@ -481,6 +492,61 @@ Apply automatic formatting:
 ```bash
 python -m ruff format .
 ```
+
+
+### Text-to-Image Retrieval
+
+Start the API:
+
+```bash
+python -m uvicorn visual_asset_intelligence.main:app
+```
+
+Example request:
+
+```bash
+curl -X POST http://127.0.0.1:8000/retrieval/search-by-text \
+  -H "Content-Type: application/json" \
+  -d '{"query":"A beautiful mountain landscape","top_k":5}'
+```
+
+### CLI Usage
+
+Stop the API before accessing the local Qdrant storage
+from a separate process.
+
+```bash
+python scripts/search_by_text.py \
+  --query "A beautiful mountain landscape" \
+  --top-k 5
+```
+
+### PostgreSQL Synchronization
+
+```bash
+python scripts/sync_clip_metadata.py
+```
+
+### Semantic API Benchmark
+
+Start the API with four CPU threads:
+
+```bash
+python -c "import torch; torch.set_num_threads(4); import uvicorn; uvicorn.run('visual_asset_intelligence.main:app', host='127.0.0.1', port=8000)"
+```
+
+Run the benchmark from a separate terminal:
+
+```bash
+python benchmarks/benchmark_semantic_api.py --num-requests 50 --warmup 5
+```
+
+The API achieved a preliminary mean HTTP latency of
+18.04 ms and approximately 55 sequential requests per
+second using four CPU threads and 20 indexed images.
+
+See `docs/benchmarks.md` for experimental details.
+
 ## Documentation
 
 - [IAQA Model Card](docs/iaqa_model_card.md)
@@ -533,13 +599,23 @@ docker rm vai-api
 
 ## Development Roadmap
 
-- [x] Phase 0 - Software Engineering Foundation
-- [x] Phase 1 - Visual Retrieval MVP
-- [ ] Phase 2 - Context-Aware Recommendation
-- [ ] Phase 3 - Multimodal LLM and RAG
-- [ ] Phase 4 - Explainable AI
-- [ ] Phase 5 - Advanced MLOps and Model Serving
-- [ ] Phase 6 - Cloud Deployment
+- [x] PostgreSQL integration
+- [x] Relational database design
+- [x] SQLAlchemy ORM
+- [x] Alembic migrations
+- [x] Metadata synchronization
+- [x] Scene-aware IAQA model integration
+- [x] Overall aesthetic score prediction
+- [x] Aesthetic attribute prediction
+- [x] Scene classification
+- [x] CLIP multimodal embeddings
+- [x] Text-to-image retrieval
+- [ ] Hybrid retrieval
+- [ ] Context-aware recommendation
+- [ ] User preference-based ranking
+- [ ] Recommendation evaluation
+- [ ] Dashboard extension
+- [ ] Release v0.2.0
 
 ## Project Status
 
