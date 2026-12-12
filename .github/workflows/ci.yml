@@ -44,7 +44,8 @@ jobs:
 
       - name: Run automated tests
         run: python -m pytest -v -rs
-
+      - name: Run tests
+        run: python -m pytest -v
 
   docker-build:
     name: Docker Build and Smoke Test
@@ -140,13 +141,19 @@ jobs:
 
       # - name: Run computer vision tests
       #   run: python -m pytest tests/test_embeddings.py -v -rs
-      - name: Run vision tests
+      # - name: Run vision tests
+      #   run: |
+      #     python -m pytest \
+      #       tests/test_embeddings.py \
+      #       tests/test_clip_embeddings.py \
+      #       -v -rs
+      - name: Run computer vision tests
         run: |
           python -m pytest \
             tests/test_embeddings.py \
             tests/test_clip_embeddings.py \
+            tests/test_clip_runtime.py \
             -v -rs
-
   retrieval-tests:
     name: Vector Database and Retrieval Tests
     runs-on: ubuntu-latest
@@ -171,14 +178,24 @@ jobs:
       #       tests/test_retrieval.py \
       #       tests/test_image_search.py \
       #       -v -rs
+      # - name: Run retrieval tests
+      #   run: |
+      #     python -m pytest \
+      #       tests/test_retrieval.py \
+      #       tests/test_image_search.py \
+      #       tests/test_clip_store.py \
+      #       -v -rs
       - name: Run retrieval tests
         run: |
           python -m pytest \
             tests/test_retrieval.py \
             tests/test_image_search.py \
             tests/test_clip_store.py \
+            tests/test_vector_store_manager.py \
+            tests/test_semantic_search.py \
+            tests/test_semantic_api.py \
+            tests/test_semantic_schemas.py \
             -v -rs
-
   dashboard-tests:
     name: Dashboard Installation Check
     runs-on: ubuntu-latest
@@ -256,11 +273,18 @@ jobs:
       - name: Verify database schema
         run: python -m alembic check
 
+      # - name: Run database integration tests
+      #   run: |
+      #     python -m pytest \
+      #       tests/test_database.py \
+      #       tests/test_aesthetic_database.py \
+      #       -v -rs
       - name: Run database integration tests
         run: |
           python -m pytest \
             tests/test_database.py \
             tests/test_aesthetic_database.py \
+            tests/test_multimodal_database.py \
             -v -rs
 
   iaqa-tests:

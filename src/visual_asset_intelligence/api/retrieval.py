@@ -1,5 +1,6 @@
 """API endpoints for visual retrieval."""
 
+from contextlib import nullcontext
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -38,13 +39,32 @@ router = APIRouter(
 )
 
 
+def get_store_lock(request: Request):
+    """Return the shared database lock when available."""
+
+    manager = getattr(
+        request.app.state,
+        "vector_store_manager",
+        None,
+    )
+
+    if manager is None:
+        return nullcontext()
+
+    return manager.lock
+
+
 @router.get("/stats")
 def retrieval_stats(
     request: Request,
 ) -> dict[str, str | int]:
     """Return vector database statistics."""
 
-    store = request.app.state.vector_store
+    store = getattr(
+        request.app.state,
+        "vector_store",
+        None,
+    )
 
     if store is None:
         raise HTTPException(
@@ -52,9 +72,13 @@ def retrieval_stats(
             detail="Vector database is unavailable.",
         )
 
+    # Shared Qdrant lock (1)
+    with get_store_lock(request):
+        indexed_assets = store.count()
+
     return {
         "collection": store.collection_name,
-        "indexed_assets": store.count(),
+        "indexed_assets": indexed_assets,
         "embedding_dim": store.vector_size,
     }
 
@@ -69,7 +93,11 @@ def search_images(
 ) -> SearchResponse:
     """Retrieve visually similar indexed images."""
 
-    store = request.app.state.vector_store
+    store = getattr(
+        request.app.state,
+        "vector_store",
+        None,
+    )
 
     if store is None:
         raise HTTPException(
@@ -80,7 +108,9 @@ def search_images(
     engine = VisualSearchEngine(store)
 
     try:
-        return engine.search(query)
+        # Shared Qdrant lock (2)
+        with get_store_lock(request):
+            return engine.search(query)
 
     except KeyError as exc:
         raise HTTPException(
@@ -159,12 +189,14 @@ def search_by_image(
 
     engine = VisualSearchEngine(store)
 
-    return engine.search_vector(
-        vector=vector.tolist(),
-        top_k=top_k,
-        score_threshold=score_threshold,
-        model_name="facebook/dinov2-small",
-    )
+    # Shared Qdrant lock (3)
+    with get_store_lock(request):
+        return engine.search_vector(
+            vector=vector.tolist(),
+            top_k=top_k,
+            score_threshold=score_threshold,
+            model_name="facebook/dinov2-small",
+        )
 
 
 @router.get("/thumbnail/{asset_id}")
@@ -187,7 +219,9 @@ def get_thumbnail(
         )
 
     try:
-        payload = store.get_payload(asset_id)
+        # Shared Qdrant lock (4)
+        with get_store_lock(request):
+            payload = store.get_payload(asset_id)
 
         image_path = Path(payload["file_path"]).resolve()
 
