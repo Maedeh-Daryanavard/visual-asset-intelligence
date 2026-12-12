@@ -1,4 +1,3 @@
-
 name: Continuous Integration
 
 on:
@@ -7,6 +6,7 @@ on:
       - main
       - "feat/**"
       - "chore/**"
+      - "fix/**"
 
   pull_request:
     branches:
@@ -43,7 +43,8 @@ jobs:
         run: python -m ruff format --check .
 
       - name: Run automated tests
-        run: python -m pytest -v
+        run: python -m pytest -v -rs
+
 
   docker-build:
     name: Docker Build and Smoke Test
@@ -113,9 +114,6 @@ jobs:
       - name: Remove container
         if: always()
         run: docker rm -f vai-api || true
-
-
-
   vision-tests:
     name: Computer Vision Tests
     runs-on: ubuntu-latest
@@ -141,7 +139,8 @@ jobs:
           python -m pip install -e ".[dev,vision]"
 
       - name: Run computer vision tests
-        run: python -m pytest tests/test_embeddings.py -v
+        run: python -m pytest tests/test_embeddings.py -v -rs
+
 
   retrieval-tests:
     name: Vector Database and Retrieval Tests
@@ -166,7 +165,9 @@ jobs:
         run: |
           python -m pytest \
             tests/test_retrieval.py \
-            tests/test_image_search.py -v
+            tests/test_image_search.py \
+            -v -rs
+
 
   dashboard-tests:
     name: Dashboard Installation Check
@@ -187,34 +188,21 @@ jobs:
           python -m pip install -e ".[dev,dashboard]"
 
       - name: Check dashboard installation
-        run: |
-          python -m streamlit --version
-          python -m compileall frontend
+        run: python -m streamlit --version
+
       - name: Validate dashboard Python files
         run: python -m compileall frontend
+
+
   database-tests:
     name: PostgreSQL Integration Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
-    steps:
-      - name: Apply database migrations
-        run: python -m alembic upgrade head
-
-      - name: Verify database schema
-        run: python -m alembic check
-
-      - name: Run database integration tests
-        run: |
-          python -m pytest \
-            tests/test_database.py \
-            tests/test_aesthetic_database.py \
-            -v -rs
-  
-      
     services:
       postgres:
         image: postgres:17
+
         env:
           POSTGRES_USER: vai_user
           POSTGRES_PASSWORD: ci_test_password
@@ -236,6 +224,7 @@ jobs:
       VAI_DB_USER: vai_user
       VAI_DB_PASSWORD: ci_test_password
       VAI_RUN_DB_TESTS: "1"
+      VAI_IAQA_ENABLED: "false"
 
     steps:
       - name: Checkout repository
@@ -254,8 +243,16 @@ jobs:
       - name: Apply database migrations
         run: python -m alembic upgrade head
 
-      - name: Run PostgreSQL integration tests
-        run: python -m pytest tests/test_database.py -v
+      - name: Verify database schema
+        run: python -m alembic check
+
+      - name: Run database integration tests
+        run: |
+          python -m pytest \
+            tests/test_database.py \
+            tests/test_aesthetic_database.py \
+            -v -rs
+
   iaqa-tests:
     name: Aesthetic Intelligence Tests
     runs-on: ubuntu-latest
@@ -264,7 +261,8 @@ jobs:
     env:
       VAI_IAQA_ENABLED: "false"
       VAI_RUN_DB_TESTS: "0"
-
+      VAI_DB_PASSWORD: "ci_placeholder_password"
+  
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -289,22 +287,14 @@ jobs:
       - name: Check dependencies
         run: python -m pip check
 
-      - name: Run IAQA unit and API tests
+      - name: Run IAQA tests and generate coverage report
         run: |
           python -m pytest \
             tests/test_scene_classifier.py \
             tests/test_aesthetics.py \
             tests/test_iaqa_service.py \
             tests/test_aesthetic_api.py \
-            -v -rs
-
-      - name: Generate coverage report
-        run: |
-          python -m pytest \
-            tests/test_scene_classifier.py \
-            tests/test_aesthetics.py \
-            tests/test_iaqa_service.py \
-            tests/test_aesthetic_api.py \
+            -v -rs \
             --cov=visual_asset_intelligence.models \
             --cov=visual_asset_intelligence.services \
             --cov=visual_asset_intelligence.api.aesthetics \
