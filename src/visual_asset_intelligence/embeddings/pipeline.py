@@ -5,7 +5,9 @@ from datetime import datetime, timezone
 
 import numpy as np
 
-from visual_asset_intelligence.embeddings.dinov2 import DINOv2Embedder
+from visual_asset_intelligence.embeddings.protocols import ImageEmbedder
+
+# from visual_asset_intelligence.embeddings.dinov2 import DINOv2Embedder
 from visual_asset_intelligence.preprocessing.image import load_rgb_image
 from visual_asset_intelligence.schemas.embedding import EmbeddingMetadata
 from visual_asset_intelligence.schemas.image import ImageMetadata
@@ -15,7 +17,8 @@ logger = logging.getLogger(__name__)
 
 def extract_embeddings(
     assets: list[ImageMetadata],
-    embedder: DINOv2Embedder,
+    embedder: ImageEmbedder,
+    # embedder: DINOv2Embedder,
     batch_size: int = 4,
 ) -> tuple[np.ndarray, list[EmbeddingMetadata]]:
     """Extract visual embeddings from ingested assets."""
