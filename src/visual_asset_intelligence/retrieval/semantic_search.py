@@ -37,6 +37,8 @@ class SemanticSearchEngine:
     def search(
         self,
         request: TextSearchRequest,
+        allowed_asset_ids: list[str] | None = None,
+        exclude_asset_id: str | None = None,
     ) -> TextSearchResponse:
         """Encode a query and retrieve matching images."""
 
@@ -58,6 +60,8 @@ class SemanticSearchEngine:
                 top_k=request.top_k,
                 score_threshold=request.score_threshold,
                 model_name=CLIP_MODEL,
+                allowed_asset_ids=allowed_asset_ids,
+                exclude_asset_id=exclude_asset_id,
             )
 
         retrieval_latency_ms = (time.perf_counter() - retrieval_start) * 1000

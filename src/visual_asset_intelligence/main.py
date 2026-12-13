@@ -148,3 +148,17 @@ else:
     app.include_router(
         semantic_retrieval_router,
     )
+try:
+    from visual_asset_intelligence.api.hybrid_retrieval import (
+        router as hybrid_router,
+    )
+
+except ModuleNotFoundError as exc:
+    if exc.name not in {
+        "numpy",
+        "qdrant_client",
+    }:
+        raise
+
+else:
+    app.include_router(hybrid_router)

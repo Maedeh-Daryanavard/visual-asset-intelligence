@@ -65,6 +65,15 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - Version-controlled database migrations using Alembic.
 - Idempotent metadata synchronization with Qdrant.
 - PostgreSQL integration tests using GitHub Actions.
+- Hybrid multimodal retrieval using DINOv2 and CLIP
+- Weighted Reciprocal Rank Fusion (RRF)
+- PostgreSQL-based metadata filtering
+- Indexed and uploaded image search
+- Configurable visual and semantic retrieval weights
+- Interpretable rank-fusion contributions
+- Early-exit optimization for empty candidate sets
+- CPU latency and ranking sensitivity benchmarks
+- PostgreSQL and Qdrant integration testing
 ### Multimodal Visual Intelligence
 
 - CLIP-based image and text embedding extraction.
@@ -111,6 +120,72 @@ The project builds on research in scene-aware image aesthetic quality assessment
 - PostgreSQL integration for multimodal embedding metadata.
 - CPU performance benchmarking with end-to-end HTTP latency measurements.
 - Automated unit and integration testing.
+
+## Hybrid Multimodal Retrieval
+
+Combine visual similarity, semantic relevance, and
+structured metadata filtering in a single retrieval
+pipeline.
+
+### Indexed Image and Text Search
+
+```bash
+python scripts/search_hybrid.py --image data/raw/images/1042.jpg --query "A beautiful mountain landscape" --visual-weight 0.5 --semantic-weight 0.5 --top-k 5
+```
+
+### Uploaded Image and Text Search
+
+```bash
+python scripts/search_uploaded_hybrid.py --image data/queries/modified_1042.png --query "A beautiful mountain landscape" --top-k 5
+```
+
+### Hybrid Search with Metadata Filters
+
+```bash
+python scripts/search_hybrid.py --query "A beautiful mountain landscape" --orientation square --image-format JPEG --min-width 200 --top-k 5
+```
+
+The example image paths refer to local benchmark
+assets and can be replaced with suitable images.
+
+Indexed image queries require an existing
+DINOv2 embedding in Qdrant.
+
+Metadata filtering requires PostgreSQL to be
+configured and synchronized.
+
+### REST API
+
+- `GET /retrieval/hybrid-stats`
+- `POST /retrieval/search-hybrid`
+- `POST /retrieval/search-hybrid-by-image`
+
+### Performance Highlights
+
+Local CPU benchmark with 20 indexed assets
+and four CPU threads:
+
+| Retrieval scenario | Mean HTTP latency |
+|---|---:|
+| Indexed visual | 2.70 ms |
+| Text-only | 15.58 ms |
+| Indexed hybrid | 18.18 ms |
+| Uploaded hybrid | 99.81 ms |
+| Filtered uploaded hybrid | 103.23 ms |
+
+The benchmark measured 1,200 warm requests
+across three CPU thread configurations.
+
+All evaluated scenarios achieved 100% repeated
+ranking stability within each configuration.
+
+These results describe a local development
+benchmark, not production-scale capacity.
+
+### Documentation
+
+- [Hybrid Retrieval Architecture](docs/hybrid_retrieval.md)
+- [Performance Benchmarks](docs/benchmarks.md)
 
 ### Aesthetic Intelligence Dashboard
 
@@ -610,7 +685,7 @@ docker rm vai-api
 - [x] Scene classification
 - [x] CLIP multimodal embeddings
 - [x] Text-to-image retrieval
-- [ ] Hybrid retrieval
+- [x] Hybrid multimodal retrieval
 - [ ] Context-aware recommendation
 - [ ] User preference-based ranking
 - [ ] Recommendation evaluation
