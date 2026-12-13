@@ -44,8 +44,8 @@ jobs:
 
       - name: Run automated tests
         run: python -m pytest -v -rs
-      - name: Run tests
-        run: python -m pytest -v
+      # - name: Run tests
+      #   run: python -m pytest -v
 
   docker-build:
     name: Docker Build and Smoke Test
@@ -171,7 +171,7 @@ jobs:
       - name: Install retrieval dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev,retrieval]"
+          python -m pip install -e ".[dev,retrieval,database]"
       # - name: Run retrieval and image search tests
       #   run: |
       #     python -m pytest \
@@ -185,9 +185,20 @@ jobs:
       #       tests/test_image_search.py \
       #       tests/test_clip_store.py \
       #       -v -rs
+      # - name: Run retrieval tests
+      #   run: |
+      #     python -m pytest \
+      #       tests/test_retrieval.py \
+      #       tests/test_image_search.py \
+      #       tests/test_clip_store.py \
+      #       tests/test_vector_store_manager.py \
+      #       tests/test_semantic_search.py \
+      #       tests/test_semantic_api.py \
+      #       tests/test_semantic_schemas.py \
+      #       -v -rs
       - name: Run retrieval tests
         run: |
-          python -m pytest \
+          pytest -v \
             tests/test_retrieval.py \
             tests/test_image_search.py \
             tests/test_clip_store.py \
@@ -195,7 +206,13 @@ jobs:
             tests/test_semantic_search.py \
             tests/test_semantic_api.py \
             tests/test_semantic_schemas.py \
-            -v -rs
+            tests/test_rank_fusion.py \
+            tests/test_hybrid_schemas.py \
+            tests/test_hybrid_filter_schemas.py \
+            tests/test_metadata_filters.py \
+            tests/test_uploaded_hybrid_schemas.py \
+            tests/test_uploaded_hybrid.py \
+            tests/test_hybrid_api.py
   dashboard-tests:
     name: Dashboard Installation Check
     runs-on: ubuntu-latest
@@ -281,11 +298,11 @@ jobs:
       #       -v -rs
       - name: Run database integration tests
         run: |
-          python -m pytest \
+          pytest -v \
             tests/test_database.py \
             tests/test_aesthetic_database.py \
             tests/test_multimodal_database.py \
-            -v -rs
+            tests/test_hybrid_integration.py
 
   iaqa-tests:
     name: Aesthetic Intelligence Tests
