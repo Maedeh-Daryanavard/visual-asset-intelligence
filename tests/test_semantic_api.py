@@ -244,3 +244,41 @@ def test_existing_health_endpoint(api_client):
     response = api_client.get("/health")
 
     assert response.status_code == 200
+
+
+def test_semantic_search_uses_shared_lock(
+    api_client,
+    monkeypatch,
+):
+    from visual_asset_intelligence.api import semantic_retrieval
+
+    manager = app.state.vector_store_manager
+
+    original_engine = semantic_retrieval.SemanticSearchEngine
+
+    captured = {}
+
+    def recording_engine(*args, **kwargs):
+        captured.update(kwargs)
+
+        return original_engine(*args, **kwargs)
+
+    monkeypatch.setattr(
+        semantic_retrieval,
+        "SemanticSearchEngine",
+        recording_engine,
+    )
+
+    response = api_client.post(
+        "/retrieval/search-by-text",
+        json={
+            "query": "A mountain landscape",
+            "top_k": 5,
+        },
+    )
+
+    assert response.status_code == 200
+
+    assert captured["store"] is manager.clip_store
+
+    assert captured["lock"] is manager.lock

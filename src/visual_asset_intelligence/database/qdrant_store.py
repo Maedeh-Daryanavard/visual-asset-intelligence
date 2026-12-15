@@ -6,6 +6,9 @@ from uuid import NAMESPACE_URL, uuid5
 import numpy as np
 from qdrant_client import QdrantClient, models
 
+from visual_asset_intelligence.core.exceptions import (
+    AssetNotFoundError,
+)
 from visual_asset_intelligence.schemas.embedding import EmbeddingMetadata
 
 DEFAULT_COLLECTION = "visual_assets_dinov2"
@@ -137,7 +140,7 @@ class QdrantVectorStore:
         )
 
         if not records:
-            raise KeyError("Asset not found.")
+            raise AssetNotFoundError(asset_id)
 
         vector = records[0].vector
 
@@ -165,7 +168,7 @@ class QdrantVectorStore:
         )
 
         if not records:
-            raise KeyError("Asset not found.")
+            raise AssetNotFoundError(asset_id)
 
         return records[0].payload or {}
 

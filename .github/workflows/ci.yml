@@ -212,7 +212,23 @@ jobs:
             tests/test_metadata_filters.py \
             tests/test_uploaded_hybrid_schemas.py \
             tests/test_uploaded_hybrid.py \
-            tests/test_hybrid_api.py
+            tests/test_hybrid_api.py \
+            tests/test_recommendation_api.py \
+            tests/test_recommendation_cli.py \
+            tests/test_recommendation_concurrency.py \
+            tests/test_recommendation_config_service.py \
+            tests/test_recommendation_context.py \
+            tests/test_recommendation_engine.py \
+            tests/test_recommendation_explanations.py \
+            tests/test_recommendation_lifecycle.py \
+            tests/test_recommendation_missing.py \
+            tests/test_recommendation_normalization.py \
+            tests/test_recommendation_optional_dependencies.py \
+            tests/test_recommendation_policy_compatibility.py \
+            tests/test_recommendation_policy_ranking.py \
+            tests/test_recommendation_reranking.py \
+            tests/test_recommendation_schemas.py \
+            tests/test_recommendation_stats_service.py
   dashboard-tests:
     name: Dashboard Installation Check
     runs-on: ubuntu-latest
@@ -290,19 +306,16 @@ jobs:
       - name: Verify database schema
         run: python -m alembic check
 
-      # - name: Run database integration tests
-      #   run: |
-      #     python -m pytest \
-      #       tests/test_database.py \
-      #       tests/test_aesthetic_database.py \
-      #       -v -rs
+
       - name: Run database integration tests
         run: |
           pytest -v \
             tests/test_database.py \
             tests/test_aesthetic_database.py \
             tests/test_multimodal_database.py \
-            tests/test_hybrid_integration.py
+            tests/test_hybrid_integration.py \
+            tests/test_aesthetic_batch_database.py \
+            tests/test_recommendation_stats_database.py
 
   iaqa-tests:
     name: Aesthetic Intelligence Tests

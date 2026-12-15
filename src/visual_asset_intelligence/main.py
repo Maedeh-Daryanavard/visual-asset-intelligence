@@ -2,6 +2,7 @@
 
 import logging
 from contextlib import asynccontextmanager
+from importlib import import_module
 from importlib.metadata import version
 
 from fastapi import FastAPI
@@ -10,67 +11,78 @@ APP_VERSION = version("visual-asset-intelligence")
 logger = logging.getLogger(__name__)
 
 
-# @asynccontextmanager
-# async def lifespan(app: FastAPI):
-#     """Manage optional vector database resources."""
-
-#     app.state.vector_store = None
-
-#     try:
-#         from visual_asset_intelligence.database.qdrant_store import (
-#             QdrantVectorStore,
-#         )
-#     except ImportError:
-#         logger.info("Optional retrieval dependencies are unavailable.")
-#     else:
-#         app.state.vector_store = QdrantVectorStore()
-
-#     try:
-#         yield
-
-
-#     finally:
-#         if app.state.vector_store is not None:
-#             app.state.vector_store.close()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Manage application resources."""
+    """Manage shared application resources."""
 
     app.state.vector_store = None
     app.state.clip_store = None
     app.state.vector_store_manager = None
+    app.state.recommendation_engine = None
+
+    manager = None
 
     try:
-        from visual_asset_intelligence.database.vector_store_manager import (
-            VectorStoreManager,
-        )
+        try:
+            from visual_asset_intelligence.database.vector_store_manager import (
+                VectorStoreManager,
+            )
 
-    except ModuleNotFoundError as exc:
-        if exc.name not in {
-            "qdrant_client",
-            "numpy",
-        }:
-            raise
+        except ModuleNotFoundError as exc:
+            if exc.name not in {
+                "qdrant_client",
+                "numpy",
+            }:
+                raise
 
-        logging.getLogger(__name__).info(
-            "Vector retrieval dependencies are unavailable."
-        )
+            logger.info("Vector retrieval dependencies are unavailable.")
 
-    else:
-        manager = VectorStoreManager()
+        else:
+            manager = VectorStoreManager()
 
-        app.state.vector_store_manager = manager
-        app.state.vector_store = manager.dinov2_store
-        app.state.clip_store = manager.clip_store
+            app.state.vector_store_manager = manager
+            app.state.vector_store = manager.dinov2_store
+            app.state.clip_store = manager.clip_store
 
-    try:
+        if manager is not None:
+            try:
+                import_module("psycopg")
+
+                from visual_asset_intelligence.recommendation.engine import (
+                    RecommendationEngine,
+                )
+                from visual_asset_intelligence.retrieval.hybrid_search import (
+                    HybridSearchEngine,
+                )
+
+            except ModuleNotFoundError as exc:
+                if exc.name not in {
+                    "sqlalchemy",
+                    "psycopg",
+                    "pydantic_settings",
+                }:
+                    raise
+
+                logger.info("Recommendation dependencies are unavailable.")
+
+            else:
+                hybrid_engine = HybridSearchEngine(manager)
+
+                app.state.recommendation_engine = RecommendationEngine(hybrid_engine)
+
+                logger.info("Shared recommendation engine initialized.")
+
         yield
 
     finally:
-        manager = app.state.vector_store_manager
+        app.state.recommendation_engine = None
 
         if manager is not None:
             manager.close()
+
+        app.state.vector_store_manager = None
+        app.state.vector_store = None
+        app.state.clip_store = None
 
 
 app = FastAPI(
@@ -148,6 +160,8 @@ else:
     app.include_router(
         semantic_retrieval_router,
     )
+
+
 try:
     from visual_asset_intelligence.api.hybrid_retrieval import (
         router as hybrid_router,
@@ -157,8 +171,36 @@ except ModuleNotFoundError as exc:
     if exc.name not in {
         "numpy",
         "qdrant_client",
+        "sqlalchemy",
+        "psycopg",
+        "pydantic_settings",
     }:
         raise
 
+    logger.info("Optional hybrid retrieval API dependencies unavailable.")
+
 else:
     app.include_router(hybrid_router)
+
+
+try:
+    import_module("psycopg")
+
+    from visual_asset_intelligence.api.recommendation import (
+        router as recommendation_router,
+    )
+
+except ModuleNotFoundError as exc:
+    if exc.name not in {
+        "numpy",
+        "qdrant_client",
+        "sqlalchemy",
+        "psycopg",
+        "pydantic_settings",
+    }:
+        raise
+
+    logger.info("Optional recommendation API dependencies unavailable.")
+
+else:
+    app.include_router(recommendation_router)
