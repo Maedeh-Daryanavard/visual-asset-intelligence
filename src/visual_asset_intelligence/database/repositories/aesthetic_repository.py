@@ -1,6 +1,6 @@
 """Database operations for aesthetic predictions."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from visual_asset_intelligence.database.models import (
@@ -80,3 +80,50 @@ class AestheticRepository:
         )
 
         return self.session.scalar(statement)
+
+    def get_latest_batch(
+        self,
+        asset_ids: list[str],
+        model_name: str,
+        model_version: str,
+    ) -> dict[str, AestheticPredictionRecord]:
+        """Retrieve the latest matching prediction per asset."""
+
+        if not asset_ids:
+            return {}
+
+        unique_ids = list(dict.fromkeys(asset_ids))
+
+        ranked_predictions = (
+            select(
+                AestheticPredictionRecord.id.label("prediction_id"),
+                func.row_number()
+                .over(
+                    partition_by=AestheticPredictionRecord.asset_id,
+                    order_by=(
+                        AestheticPredictionRecord.predicted_at.desc(),
+                        AestheticPredictionRecord.id.desc(),
+                    ),
+                )
+                .label("row_number"),
+            )
+            .where(
+                AestheticPredictionRecord.asset_id.in_(unique_ids),
+                AestheticPredictionRecord.model_name == model_name,
+                AestheticPredictionRecord.model_version == model_version,
+            )
+            .subquery()
+        )
+
+        statement = (
+            select(AestheticPredictionRecord)
+            .join(
+                ranked_predictions,
+                AestheticPredictionRecord.id == ranked_predictions.c.prediction_id,
+            )
+            .where(ranked_predictions.c.row_number == 1)
+        )
+
+        records = self.session.scalars(statement).all()
+
+        return {record.asset_id: record for record in records}

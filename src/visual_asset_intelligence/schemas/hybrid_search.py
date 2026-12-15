@@ -18,19 +18,11 @@ class HybridSearchRequest(BaseModel):
 
     filters: MetadataFilter | None = None
 
-    eligible_assets: int | None = Field(
-        default=None,
-        ge=0,
-    )
     asset_id: str | None = Field(
         default=None,
         pattern=r"^[a-f0-9]{64}$",
     )
 
-    filter_latency_ms: float = Field(
-        default=0.0,
-        ge=0.0,
-    )
     query: str | None = Field(
         default=None,
         max_length=1000,

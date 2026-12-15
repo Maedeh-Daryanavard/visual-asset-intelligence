@@ -181,8 +181,13 @@ ranking stability within each configuration.
 
 These results describe a local development
 benchmark, not production-scale capacity.
+### Context-Aware Recommendation Documentation
 
-### Documentation
+- [Recommendation Engine](docs/recommendation_engine.md) — architecture, ranking methodology, context matching, missing-prediction policies, and explanations.
+- [Recommendation CLI](docs/recommendation_cli.md) — command-line usage and configuration.
+- [Recommendation Testing](docs/recommendation_testing.md) — unit, integration, API, database, and concurrency testing.
+- [Recommendation API Benchmark](docs/recommendation_api_benchmark.md) — cold-start latency, throughput, CPU efficiency, memory consumption, and scalability evaluation.
+
 
 - [Hybrid Retrieval Architecture](docs/hybrid_retrieval.md)
 - [Performance Benchmarks](docs/benchmarks.md)
@@ -358,16 +363,29 @@ Embeddings and associated metadata are saved to:
 
 The model is downloaded automatically during its first use.
 
-### CPU Performance Benchmark
+### Recommendation API Performance
 
-```bash
-python benchmarks/benchmark_dinov2.py --num-images 20 --threads 4
-```
+Evaluated on an Intel Core i7 CPU without GPU acceleration.
 
-The benchmark reports inference latency, throughput, model
-loading time, and sampled process memory usage.
+| Metric | Result |
+|---|---:|
+| Measured HTTP requests | 12,000 |
+| Benchmark configurations | 75 |
+| Request success rate | 100% |
+| Ordered ranking stability | 100% |
+| Indexed recommendation latency | 5.74 ms |
+| Text recommendation latency | 20.65 ms |
+| Hybrid recommendation latency | 23.30 ms |
+| Maximum indexed throughput | 256.76 requests/s |
+| Maximum text throughput | 52.62 requests/s |
+| Maximum hybrid throughput | 49.00 requests/s |
+| Maximum sampled server RSS | 637.44 MiB |
 
-No model training or GPU is required.
+Latency values represent mean sequential HTTP latency using four PyTorch intra-op threads. Maximum throughput values are obtained from workload-specific thread and concurrency configurations.
+
+Experiments use 20 indexed assets, offline aesthetic predictions, and a single API worker.
+
+See the [Recommendation API Performance Evaluation](docs/recommendation_api_benchmark.md) for experimental methodology, CPU efficiency, cold-start behavior, concurrency analysis, reproducibility instructions, and limitations.
 
 ## Visual Similarity Search
 
