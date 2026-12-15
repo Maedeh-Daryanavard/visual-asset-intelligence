@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from threading import Barrier
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from uuid import NAMESPACE_URL, uuid5
 
 import pytest
@@ -93,6 +93,10 @@ def concurrent_setup():
         manager,
     )
 
+    def mock_session_factory():
+        """Provide an independent mock session per request."""
+        return MagicMock()
+
     try:
         with (
             patch(
@@ -105,11 +109,16 @@ def concurrent_setup():
                 return_value={},
             ) as metadata_lookup,
             TestClient(app) as client,
+            patch.object(
+                app.state.recommendation_engine,
+                "session_factory",
+                new=mock_session_factory,
+            ),
         ):
             yield {
                 "client": client,
                 "manager": manager,
-                "engine": (app.state.recommendation_engine),
+                "engine": app.state.recommendation_engine,
                 "manager_factory": manager_factory,
                 "metadata_lookup": metadata_lookup,
             }

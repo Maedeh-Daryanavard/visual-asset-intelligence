@@ -1,9 +1,15 @@
 """Unit tests for the integrated recommendation engine."""
 
+import pytest
+
+pytest.importorskip("sqlalchemy")
+pytest.importorskip("psycopg")
+pytest.importorskip("numpy")
+pytest.importorskip("qdrant_client")
+pytest.importorskip("pydantic_settings")
+
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
-
-import pytest
 
 from visual_asset_intelligence.recommendation.engine import (
     RecommendationEngine,
