@@ -253,6 +253,16 @@ Adjust the limit to your dataset. Recommendation requests require the exact aest
 
 See [IAQA Model Card](docs/iaqa_model_card.md) and [Research Reproducibility](docs/iaqa_reproducibility.md).
 
+### Reproducible Dataset Management
+
+- Centralised dataset storage and manifest-based selection.
+- Deterministic random and scene-stratified sampling.
+- SHA-256 deduplication and cross-split leakage detection.
+- Scene annotation provenance and integrity verification.
+- Audited 9,958 images and established an exact-content-disjoint evaluation subset of 872 images.
+- Validated through 45 automated dataset management tests.
+
+See [Dataset Management](docs/dataset_management.md) for implementation details and reproducibility instructions.
 ### Run the API and dashboard
 
 ```bash

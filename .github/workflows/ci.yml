@@ -357,7 +357,11 @@ jobs:
 
       - name: Check dependencies
         run: python -m pip check
-
+      - name: Run recommendation CLI tests
+        run: |
+          python -m pytest \
+            tests/test_recommendation_cli.py \
+            -v -rs
       - name: Run IAQA tests and generate coverage report
         run: |
           python -m pytest \
