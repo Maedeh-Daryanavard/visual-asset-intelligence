@@ -9,8 +9,6 @@ from unittest.mock import Mock
 
 import pytest
 
-from scripts.recommend_images import build_request
-
 pytest.importorskip("torch")
 pytest.importorskip("sqlalchemy")
 pytest.importorskip("psycopg")
@@ -915,7 +913,7 @@ def test_standard_request_default_weights():
         "test-version",
     )
 
-    request = build_request(args)
+    request = cli.build_request(args)
 
     assert request.weights.retrieval == pytest.approx(0.60)
     assert request.weights.aesthetic == pytest.approx(0.25)
@@ -935,7 +933,7 @@ def test_personalized_request_default_weights():
         "00000000-0000-0000-0000-000000000001",
     )
 
-    request = build_request(args)
+    request = cli.build_request(args)
 
     assert request.weights.retrieval == pytest.approx(0.45)
     assert request.weights.aesthetic == pytest.approx(0.20)
@@ -957,7 +955,7 @@ def test_personalized_request_partial_weight_override():
         "0.40",
     )
 
-    request = build_request(args)
+    request = cli.build_request(args)
 
     assert request.weights.retrieval == pytest.approx(0.45)
     assert request.weights.aesthetic == pytest.approx(0.20)
@@ -990,4 +988,4 @@ def test_preference_weight_without_profile_is_rejected():
     )
 
     with pytest.raises(ValueError):
-        build_request(args)
+        cli.build_request(args)
