@@ -263,6 +263,27 @@ See [IAQA Model Card](docs/iaqa_model_card.md) and [Research Reproducibility](do
 - Validated through 45 automated dataset management tests.
 
 See [Dataset Management](docs/dataset_management.md) for implementation details and reproducibility instructions.
+### Reproducible Incremental Evaluation Pipeline
+
+The platform includes a manifest-driven evaluation pipeline with content-addressed embedding caching, model fingerprinting, incremental feature extraction, isolated evaluation storage, and cross-storage integrity validation.
+
+**Validated results on 872 AADB images:**
+
+| Metric | Result |
+|---|---:|
+| Evaluation assets | 872 |
+| Multimodal embeddings | 1,744 |
+| Aesthetic predictions | 872 |
+| Attribute predictions | 9,592 |
+| Reused embedding vectors | 200 |
+| Reused IAQA predictions | 100 |
+| Failed predictions | 0 |
+| Prediction coverage | 100% |
+| Incremental CPU pipeline runtime | 483.19 s |
+
+The evaluation pipeline successfully expanded the pilot dataset from 100 to 872 images without repeating previously completed feature extraction and aesthetic inference.
+
+See [Incremental Evaluation Pipeline](docs/incremental_evaluation_pipeline.md) for architecture, execution instructions, performance results, and limitations.
 ### Run the API and dashboard
 
 ```bash

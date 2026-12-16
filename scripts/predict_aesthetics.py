@@ -14,6 +14,7 @@ from visual_asset_intelligence.database.repositories.aesthetic_repository import
 from visual_asset_intelligence.database.session import (
     create_session,
 )
+from visual_asset_intelligence.datasets.manifest import verify_manifest
 from visual_asset_intelligence.models.iaqa.predictor import (
     IAQAPredictor,
 )
@@ -44,9 +45,24 @@ def main() -> None:
         "--force",
         action="store_true",
     )
-
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=None,
+        help="Restrict prediction to a verified dataset manifest.",
+    )
     args = parser.parse_args()
+    manifest_ids = None
 
+    if args.manifest is not None:
+        manifest = verify_manifest(
+            args.manifest,
+            Path(".").resolve(),
+        )
+
+        manifest_ids = {sample["asset_id"] for sample in manifest["samples"]}
+
+        print("Manifest assets:", len(manifest_ids))
     if args.limit <= 0 or args.threads <= 0:
         parser.error("Limit and threads must be positive.")
 
@@ -65,7 +81,24 @@ def main() -> None:
     failed = 0
 
     with create_session() as session:
-        assets = session.scalars(select(Asset).order_by(Asset.asset_id)).all()
+        statement = select(Asset).order_by(Asset.asset_id)
+
+        if manifest_ids is not None:
+            statement = statement.where(Asset.asset_id.in_(manifest_ids))
+
+        assets = session.scalars(statement).all()
+
+        if manifest_ids is not None:
+            actual_ids = {asset.asset_id for asset in assets}
+
+            missing_ids = manifest_ids - actual_ids
+
+            if missing_ids:
+                raise RuntimeError(
+                    f"{len(missing_ids)} manifest assets are missing from the database."
+                )
+
+        print("Selected assets:", len(assets))
 
         repository = AestheticRepository(session)
 
