@@ -153,6 +153,10 @@ jobs:
             tests/test_embeddings.py \
             tests/test_clip_embeddings.py \
             tests/test_clip_runtime.py \
+            tests/test_embedding_cache.py \
+            tests/test_incremental_embeddings.py \
+            tests/test_manifest_ingestion.py \
+            tests/test_evaluation_pipeline.py \
             -v -rs
   retrieval-tests:
     name: Vector Database and Retrieval Tests

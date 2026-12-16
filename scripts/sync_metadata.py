@@ -24,6 +24,12 @@ def main() -> None:
         type=Path,
         default=Path("outputs/image_metadata.json"),
     )
+    parser.add_argument(
+        "--storage",
+        type=str,
+        default="qdrant_storage",
+        help="Qdrant local storage directory.",
+    )
 
     args = parser.parse_args()
 
@@ -31,7 +37,7 @@ def main() -> None:
 
     assets = [ImageMetadata.model_validate(record) for record in records]
 
-    store = QdrantVectorStore()
+    store = QdrantVectorStore(storage_path=args.storage)
 
     try:
         with create_session() as session:
