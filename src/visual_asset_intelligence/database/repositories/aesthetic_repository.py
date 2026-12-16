@@ -1,7 +1,7 @@
 """Database operations for aesthetic predictions."""
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from visual_asset_intelligence.database.models import (
     AestheticPredictionRecord,
@@ -86,6 +86,8 @@ class AestheticRepository:
         asset_ids: list[str],
         model_name: str,
         model_version: str,
+        *,
+        include_attributes: bool = False,
     ) -> dict[str, AestheticPredictionRecord]:
         """Retrieve the latest matching prediction per asset."""
 
@@ -123,6 +125,11 @@ class AestheticRepository:
             )
             .where(ranked_predictions.c.row_number == 1)
         )
+
+        if include_attributes:
+            statement = statement.options(
+                selectinload(AestheticPredictionRecord.attributes)
+            )
 
         records = self.session.scalars(statement).all()
 

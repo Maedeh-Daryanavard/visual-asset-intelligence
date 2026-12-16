@@ -5,12 +5,16 @@ import json
 import sys
 from pathlib import Path
 from typing import get_args
+from uuid import UUID
 
 import torch
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from visual_asset_intelligence.core.config import get_settings
+from visual_asset_intelligence.core.exceptions import (
+    ProfileNotFoundError,
+)
 from visual_asset_intelligence.database.vector_store_manager import (
     VectorStoreManager,
 )
@@ -26,6 +30,9 @@ from visual_asset_intelligence.schemas.hybrid_search import (
 )
 from visual_asset_intelligence.schemas.metadata_filter import (
     MetadataFilter,
+)
+from visual_asset_intelligence.schemas.preferences import (
+    PreferenceProfile,
 )
 from visual_asset_intelligence.schemas.recommendation import (
     ContextMatchingMode,
@@ -126,19 +133,19 @@ def build_parser() -> argparse.ArgumentParser:
     ranking_group.add_argument(
         "--retrieval-weight",
         type=float,
-        default=0.60,
+        default=None,
     )
 
     ranking_group.add_argument(
         "--aesthetic-weight",
         type=float,
-        default=0.25,
+        default=None,
     )
 
     ranking_group.add_argument(
         "--context-weight",
         type=float,
-        default=0.15,
+        default=None,
     )
 
     ranking_group.add_argument(
@@ -240,6 +247,35 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Display detailed ranking explanations.",
     )
+    preference_group = parser.add_argument_group("User preference configuration")
+
+    profile_source = preference_group.add_mutually_exclusive_group()
+
+    profile_source.add_argument(
+        "--profile-id",
+        type=UUID,
+        help="UUID of a stored preference profile.",
+    )
+
+    profile_source.add_argument(
+        "--profile-json",
+        type=Path,
+        help="Path to an inline preference profile JSON file.",
+    )
+
+    preference_group.add_argument(
+        "--preference-weight",
+        type=float,
+        default=None,
+        help="Weight assigned to user preference matching.",
+    )
+
+    preference_group.add_argument(
+        "--preference-missing-policy",
+        choices=["strict", "available_only"],
+        default="strict",
+        help="Policy for missing aesthetic attributes.",
+    )
 
     return parser
 
@@ -330,6 +366,20 @@ def build_metadata_filters(
     return filters if filters.is_active() else None
 
 
+def load_preference_profile(
+    path: Path | None,
+) -> PreferenceProfile | None:
+    """Load and validate an optional inline profile."""
+
+    if path is None:
+        return None
+
+    if not path.is_file():
+        raise FileNotFoundError(f"Preference profile file not found: {path}")
+
+    return PreferenceProfile.model_validate_json(path.read_text(encoding="utf-8-sig"))
+
+
 def build_request(
     args: argparse.Namespace,
 ) -> RecommendationRequest:
@@ -357,11 +407,9 @@ def build_request(
         filters=filters,
     )
 
-    weights = RecommendationWeights(
-        retrieval=args.retrieval_weight,
-        aesthetic=args.aesthetic_weight,
-        context=args.context_weight,
-    )
+    profile = load_preference_profile(getattr(args, "profile_json", None))
+
+    profile_id = getattr(args, "profile_id", None)
 
     model_name = args.model_name.strip()
 
@@ -370,16 +418,51 @@ def build_request(
         args.model_version,
     )
 
-    return RecommendationRequest(
-        retrieval=retrieval_request,
-        top_k=args.top_k,
-        target_scene=args.target_scene,
-        context_matching_mode=args.context_mode,
-        weights=weights,
-        aesthetic_model_name=model_name,
-        aesthetic_model_version=model_version,
-        missing_prediction_policy=args.missing_policy,
-    )
+    request_values = {
+        "retrieval": retrieval_request,
+        "top_k": args.top_k,
+        "target_scene": args.target_scene,
+        "context_matching_mode": args.context_mode,
+        "aesthetic_model_name": model_name,
+        "aesthetic_model_version": model_version,
+        "missing_prediction_policy": args.missing_policy,
+        "preference_profile": profile,
+        "preference_profile_id": profile_id,
+        "preference_missing_policy": getattr(
+            args,
+            "preference_missing_policy",
+            "strict",
+        ),
+    }
+
+    # Let the request schema select the appropriate defaults.
+    default_request = RecommendationRequest.model_validate(request_values)
+
+    weight_overrides = {
+        "retrieval": args.retrieval_weight,
+        "aesthetic": args.aesthetic_weight,
+        "context": args.context_weight,
+        "preference": getattr(
+            args,
+            "preference_weight",
+            None,
+        ),
+    }
+
+    explicit_weights = {
+        name: value for name, value in weight_overrides.items() if value is not None
+    }
+
+    if not explicit_weights:
+        return default_request
+
+    weight_values = default_request.weights.model_dump()
+
+    weight_values.update(explicit_weights)
+
+    request_values["weights"] = RecommendationWeights(**weight_values)
+
+    return RecommendationRequest.model_validate(request_values)
 
 
 def format_optional_score(
@@ -417,6 +500,17 @@ def print_console_response(
     print(f"Model version: {response.aesthetic_model_version}")
 
     print(f"Missing prediction policy: {response.missing_prediction_policy}")
+    print(f"Personalization active: {response.personalization_active}")
+
+    if response.personalization_active:
+        print(
+            f"Preference profile: "
+            f"{response.preference_profile_name or 'Inline profile'}"
+        )
+
+        print(f"Profile ID: {response.preference_profile_id or 'Not persisted'}")
+
+        print(f"Preference missing policy: {response.preference_missing_policy}")
 
     print()
     print(f"Candidates: {response.candidate_count}")
@@ -466,15 +560,44 @@ def print_console_response(
                 "  Effective weights: "
                 f"retrieval={result.effective_weights.retrieval:.4f}, "
                 f"aesthetic={result.effective_weights.aesthetic:.4f}, "
-                f"context={result.effective_weights.context:.4f}"
+                f"context={result.effective_weights.context:.4f}, "
+                f"preference={result.effective_weights.preference:.4f}"
             )
 
             print(
                 "  Contributions: "
                 f"retrieval={result.contributions.retrieval:.4f}, "
                 f"aesthetic={result.contributions.aesthetic:.4f}, "
-                f"context={result.contributions.context:.4f}"
+                f"context={result.contributions.context:.4f}, "
+                f"preference={result.contributions.preference:.4f}"
             )
+
+            if result.preference_match is not None:
+                match = result.preference_match
+
+                print(f"  Preference score: {format_optional_score(match.score)}")
+
+                print(f"  Attribute coverage: {match.coverage:.1%}")
+
+                print("  Attribute-level explanations:")
+
+                for attribute in match.matches:
+                    print(
+                        f"    {attribute.attribute_name}: "
+                        f"target={attribute.target:.2f}, "
+                        f"normalized="
+                        f"{format_optional_score(attribute.normalized_score)}, "
+                        f"importance={attribute.importance:.2f}, "
+                        f"similarity="
+                        f"{format_optional_score(attribute.similarity)}, "
+                        f"ranking_contribution="
+                        f"{attribute.ranking_contribution:.4f}"
+                    )
+
+                if match.missing_attributes:
+                    print(
+                        "  Missing attributes: " + ", ".join(match.missing_attributes)
+                    )
 
             for reason in result.explanation:
                 print(f"  - {reason}")
@@ -567,6 +690,13 @@ def main(
 
         return 0
 
+    except ProfileNotFoundError as error:
+        print(
+            f"Error: {error}",
+            file=sys.stderr,
+        )
+
+        return 1
     except KeyError as error:
         print(
             f"Error: query asset is not indexed: {error}",

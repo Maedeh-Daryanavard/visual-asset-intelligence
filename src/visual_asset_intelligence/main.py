@@ -204,3 +204,23 @@ except ModuleNotFoundError as exc:
 
 else:
     app.include_router(recommendation_router)
+
+try:
+    import_module("psycopg")
+
+    from visual_asset_intelligence.api.profiles import (
+        router as profiles_router,
+    )
+
+except ModuleNotFoundError as exc:
+    if exc.name not in {
+        "sqlalchemy",
+        "psycopg",
+        "pydantic_settings",
+    }:
+        raise
+
+    logger.info("Preference profile API is unavailable.")
+
+else:
+    app.include_router(profiles_router)

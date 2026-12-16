@@ -1,171 +1,147 @@
-
 # Visual Asset Intelligence
 
-An explainable, context-aware multimodal AI platform for visual asset retrieval, recommendation, and intelligent decision-making.
+**Explainable, context-aware multimodal retrieval and personalized visual recommendations.**
 
-## Overview
+Visual Asset Intelligence transforms image collections into searchable visual assets by combining pretrained vision models, natural-language retrieval, structured metadata, scene-aware aesthetic assessment, and interpretable recommendation algorithms.
 
-Visual Asset Intelligence aims to transform unstructured image collections into searchable and actionable visual knowledge using computer vision, multimodal AI, structured data analytics, and explainable recommendation systems.
+The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-The project builds on research in scene-aware image aesthetic quality assessment, adaptive deep learning, and computationally efficient AI models, extending these concepts toward production-oriented AI applications.
-## Visual Search Demo
+**Development status:** Visual Retrieval MVP completed (v0.1.0). Phase 2 implementation includes context-aware and preference-based recommendation; comprehensive evaluation, dashboard extension, and the v0.2.0 release remain pending.
+
+## Dashboard previews
+
+### Visual similarity search
 
 ![Visual Asset Intelligence Dashboard](docs/images/visual-search-demo.png)
 
-## Project Objectives
+### Aesthetic intelligence
 
-- Visual similarity search using pretrained vision models.
-- Context-aware image analysis and recommendation.
-- Multimodal retrieval and natural language interaction.
-- Explainable AI and counterfactual visual analysis.
-- AI-driven reasoning over structured and unstructured data.
-- Efficient model serving and performance monitoring.
-- Reproducible, containerized, and cloud-ready deployment.
+![Aesthetic Intelligence Dashboard](docs/images/aesthetic-intelligence-demo.png)
 
-## Current Features
+The current Streamlit dashboard supports uploaded-image similarity search, image previews, configurable retrieval parameters, and aesthetic analysis. Multimodal and personalized recommendation features are available through the API and CLI; their dashboard integration is planned.
 
-- Modular Python package architecture.
-- FastAPI backend with root and health-check endpoints.
-- Interactive API documentation using Swagger UI.
-- Automated API testing with Pytest.
-- Code quality and formatting checks using Ruff.
-- Continuous integration using GitHub Actions.
-- Docker image builds and container smoke testing.
-- API readiness checks and retry mechanisms.
-- Native Python development without requiring local Docker installation.
-- Automated dependency version management using Dependabot.
-- Image ingestion and validation pipeline.
-- Corrupted image detection and file safety checks.
-- SHA-256-based exact duplicate detection.
-- Structured image metadata extraction using Pydantic.
-- Command-line batch image ingestion.
-- Automated image ingestion tests.
-- Self-supervised visual representation extraction using DINOv2.
-- Pretrained ViT-S/14 foundation model integration.
-- L2-normalized 384-dimensional visual embeddings.
-- CPU-based batch inference.
-- Inference latency, throughput, and memory benchmarking.
-- Automated visual embedding pipeline tests.
-- Persistent vector storage using Qdrant.
-- Deterministic asset identifiers and idempotent indexing.
-- Cosine similarity-based visual retrieval.
-- Top-K image search with metadata filtering.
-- REST API endpoints for visual similarity search.
-- Retrieval correctness and query latency evaluation.
-- Automated vector database and retrieval tests.
-- Visual similarity search using newly uploaded images.
-- Lazy-loaded DINOv2 model serving.
-- Interactive Streamlit dashboard.
-- Configurable Top-K retrieval and similarity thresholds.
-- Secure local image thumbnail endpoints.
-- Independent frontend and backend architecture.
-- PostgreSQL-based structured metadata storage.
-- SQLAlchemy ORM and repository-based data access.
-- Environment-based database configuration.
-- Version-controlled database migrations using Alembic.
-- Idempotent metadata synchronization with Qdrant.
-- PostgreSQL integration tests using GitHub Actions.
-- Hybrid multimodal retrieval using DINOv2 and CLIP
-- Weighted Reciprocal Rank Fusion (RRF)
-- PostgreSQL-based metadata filtering
-- Indexed and uploaded image search
-- Configurable visual and semantic retrieval weights
-- Interpretable rank-fusion contributions
-- Early-exit optimization for empty candidate sets
-- CPU latency and ranking sensitivity benchmarks
-- PostgreSQL and Qdrant integration testing
-### Multimodal Visual Intelligence
+## Implemented capabilities
 
-- CLIP-based image and text embedding extraction.
-- Shared 512-dimensional multimodal representation space.
-- Reusable embedding pipeline supporting DINOv2 and CLIP.
-- Independent Qdrant collections for visual and multimodal embeddings.
-- Deterministic asset identifiers across embedding models.
-- Idempotent vector indexing and metadata validation.
-- Initial text-to-image retrieval through a command-line demonstration.
-- CPU inference benchmarking across thread counts and batch sizes.
-- Automated unit and vector database integration tests.
+| Component | Capabilities |
+|---|---|
+| Image ingestion | Validation, corrupted-image detection, SHA-256 deduplication, structured metadata extraction |
+| Visual retrieval | DINOv2 ViT-S/14, normalized 384-dimensional embeddings, cosine similarity, indexed and uploaded-image queries |
+| Semantic retrieval | CLIP ViT-B/32, shared 512-dimensional image/text embeddings, natural-language image search |
+| Hybrid retrieval | Weighted Reciprocal Rank Fusion (RRF), configurable modality weights, PostgreSQL metadata filters, interpretable fusion contributions |
+| Aesthetic intelligence | Scene-aware multi-task prediction, overall aesthetic score, 11 attributes, 10 scene categories, calibration and test-time augmentation |
+| Context-aware recommendation | Retrieval, aesthetic quality and scene compatibility, configurable weights and missing-prediction policies |
+| Personalized recommendation | Inline and persistent preference profiles, attribute targets and importance, weighted preference matching, attribute-level explanations |
+| Data management | Qdrant vector collections, PostgreSQL metadata and prediction history, SQLAlchemy repositories, Alembic migrations |
+| Application interfaces | FastAPI, Swagger UI, CLI tools, Streamlit visual and aesthetic dashboards |
+| Engineering | Pytest, Ruff, GitHub Actions, Dependabot, Docker builds and container smoke tests |
 
-### Aesthetic Intelligence
+## System architecture
 
-- Pretrained scene-aware image aesthetic assessment.
-- ResNet-18 scene classification across 10 categories.
-- DINOv2-based multi-task aesthetic prediction.
-- Overall aesthetic score and 11 attribute predictions.
-- Scene-conditioned prediction architecture.
-- Test-time augmentation and score calibration.
-- Lazy model loading and cached inference.
-- PostgreSQL prediction persistence and history.
-- Checkpoint-based model version identification.
-- REST API endpoints for aesthetic analysis.
-- Interactive Streamlit aesthetic dashboard.
-- CPU inference benchmarking.
-- Automated unit, API, and database tests.
-## Aesthetic Intelligence API
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /aesthetics/model-info | Model configuration |
-| POST | /aesthetics/predict | Analyze uploaded image |
-| POST | /aesthetics/predict/{asset_id} | Analyze registered asset |
-| GET | /aesthetics/results/{asset_id} | Retrieve stored prediction |
-| GET | /aesthetics/stats | Prediction statistics |
-### Semantic Text-to-Image Retrieval
-
-- Natural-language image retrieval using CLIP ViT-B/32.
-- Persistent 512-dimensional CLIP embeddings.
-- Shared Qdrant client for DINOv2 and CLIP collections.
-- Lazy model loading and thread-safe inference.
-- REST API with query validation, top-k retrieval, and similarity filtering.
-- PostgreSQL integration for multimodal embedding metadata.
-- CPU performance benchmarking with end-to-end HTTP latency measurements.
-- Automated unit and integration testing.
-
-## Hybrid Multimodal Retrieval
-
-Combine visual similarity, semantic relevance, and
-structured metadata filtering in a single retrieval
-pipeline.
-
-### Indexed Image and Text Search
-
-```bash
-python scripts/search_hybrid.py --image data/raw/images/1042.jpg --query "A beautiful mountain landscape" --visual-weight 0.5 --semantic-weight 0.5 --top-k 5
+```mermaid
+flowchart TD
+    A[Image collection] --> B[Validation and deduplication]
+    B --> C[DINOv2 and CLIP embeddings]
+    B --> D[Scene classifier and aesthetic model]
+    B --> E[(PostgreSQL)]
+    C --> F[(Qdrant)]
+    D --> E
+    Q[Text or indexed image query] --> G[Hybrid retrieval and RRF]
+    F --> G
+    E -->|Metadata filters| G
+    G --> H[Context-aware personalized reranking]
+    E -->|Stored aesthetic predictions| H
+    P[Inline or stored preference profile] --> H
+    H --> I[Ranked assets and contribution explanations]
+    I --> J[REST API and CLI]
+    F --> K[Visual search API]
+    E --> L[Aesthetic API]
+    K --> M[Streamlit dashboard]
+    L --> M
 ```
 
-### Uploaded Image and Text Search
+Uploaded-image queries are supported by visual and hybrid retrieval. Recommendation currently accepts text, indexed-image, and combined indexed-image/text queries. Recommendation uses stored aesthetic predictions rather than running the aesthetic model for every request.
 
-```bash
-python scripts/search_uploaded_hybrid.py --image data/queries/modified_1042.png --query "A beautiful mountain landscape" --top-k 5
-```
+## Recommendation methodology
 
-### Hybrid Search with Metadata Filters
+The ranking score combines four criteria:
 
-```bash
-python scripts/search_hybrid.py --query "A beautiful mountain landscape" --orientation square --image-format JPEG --min-width 200 --top-k 5
-```
+`R = wr × Sr + wa × Sa + wc × Sc + wp × Sp`
 
-The example image paths refer to local benchmark
-assets and can be replaced with suitable images.
+- **Sr:** normalized retrieval fusion score.
+- **Sa:** normalized overall aesthetic score.
+- **Sc:** scene compatibility, using exact or confidence-weighted matching.
+- **Sp:** importance-weighted similarity to the user's aesthetic attribute targets.
 
-Indexed image queries require an existing
-DINOv2 embedding in Qdrant.
+| Criterion | Standard default | Personalized default |
+|---|---:|---:|
+| Retrieval | 0.60 | 0.45 |
+| Aesthetic | 0.25 | 0.20 |
+| Context | 0.15 | 0.15 |
+| Preference | 0.00 | 0.20 |
 
-Metadata filtering requires PostgreSQL to be
-configured and synchronized.
+Preference similarity is computed as `sum(pj × (1 − |aj − tj|)) / sum(pj)`, where `aj` is a normalized predicted attribute, `tj` is the user's target, and `pj` is its importance. Targets and importance values lie in [0, 1].
 
-### REST API
+Supported attributes: BalancingElements, ColorHarmony, Content, DoF, Light, MotionBlur, Object, Repetition, RuleOfThirds, Symmetry, and VividColor.
 
-- `GET /retrieval/hybrid-stats`
-- `POST /retrieval/search-hybrid`
-- `POST /retrieval/search-hybrid-by-image`
+The system normalizes nine signed attributes from their native ranges and preserves the unit ranges of Repetition and Symmetry. Raw predictions remain unchanged in the database. Missing attribute policies (`strict`, `available_only`) and ranking policies (`retrieval_only`, `redistribute`, `exclude`) control incomplete predictions. Effective weights are normalized over the applicable criteria.
 
-### Performance Highlights
+Explanations expose criterion scores, effective weights, ranking contributions, rank changes, and attribute-level target similarities. These are mathematical explanations of the ranking function, not causal explanations of human aesthetic perception.
 
-Local CPU benchmark with 20 indexed assets
-and four CPU threads:
+See [Recommendation Engine](docs/recommendation_engine.md) and [User Preference Ranking](docs/user_preference_ranking.md).
 
-| Retrieval scenario | Mean HTTP latency |
+## Evaluation and performance
+
+### Controlled personalization evaluation
+
+Five text queries and three attribute groups were evaluated with opposing preference targets while holding ranking weights fixed (retrieval 0.45, aesthetic 0.20, context 0, preference 0.35).
+
+| Metric | Result |
+|---|---:|
+| Controlled experiments | 15 |
+| Recommendation requests | 30 |
+| Directionally consistent experiments (including ties) | 15/15 |
+| Changed ordered Top-5 rankings | 14/15 |
+| Mean normalized attribute difference | +0.1903 |
+| Mean Top-5 overlap | 40% |
+
+Mean attribute differences: Content/Object +0.4150, Color +0.1477, Composition +0.0082. One composition experiment produced identical Top-5 rankings. These results demonstrate sensitivity to explicit preferences, not improved human satisfaction or semantic relevance.
+
+### Personalized recommendation benchmark
+
+Warm sequential engine measurements on an Intel Core i7-1165G7 CPU with 20 indexed assets and stored aesthetic predictions. The benchmark includes 1,800 measured requests across six workloads and three CPU thread configurations, plus 90 warmup requests. Four threads achieved the lowest mean latency across all six workloads.
+
+| Modality | Standard mean | Personalized mean | Personalized P95 | Additional latency |
+|---|---:|---:|---:|---:|
+| Text | 15.06 ms | 18.31 ms | 21.06 ms | 3.25 ms |
+| Indexed image | 3.31 ms | 6.15 ms | 8.04 ms | 2.84 ms |
+| Hybrid | 16.28 ms | 20.40 ms | 22.38 ms | 4.12 ms |
+
+Hybrid personalized reranking averaged 1.14 ms. Peak sampled process RSS was 583.6 MiB in the four-thread run. Most additional hybrid latency came from metadata loading. The maximum hybrid personalized latency in that run was approximately 131 ms.
+
+### Context-aware recommendation API benchmark
+
+This earlier benchmark measures the standard recommendation API, including HTTP overhead, using 20 indexed assets and a single API worker.
+
+| Metric | Result |
+|---|---:|
+| Measured HTTP requests | 12,000 |
+| Request success rate | 100% |
+| Repeated ordered ranking stability | 100% |
+| Indexed-image mean HTTP latency | 5.74 ms |
+| Text mean HTTP latency | 20.65 ms |
+| Hybrid mean HTTP latency | 23.30 ms |
+| Maximum observed indexed throughput | 256.76 requests/s |
+| Maximum observed text throughput | 52.62 requests/s |
+| Maximum observed hybrid throughput | 49.00 requests/s |
+| Maximum sampled server RSS | 637.44 MiB |
+
+Mean HTTP latencies use four threads; maximum throughput values use workload-specific thread and concurrency configurations. See [Recommendation API Benchmark](docs/recommendation_api_benchmark.md).
+
+### Hybrid retrieval benchmark
+
+The hybrid retrieval API benchmark measured 1,200 warm requests across three CPU thread configurations. Selected four-thread results:
+
+| Scenario | Mean HTTP latency |
 |---|---:|
 | Indexed visual | 2.70 ms |
 | Text-only | 15.58 ms |
@@ -173,530 +149,303 @@ and four CPU threads:
 | Uploaded hybrid | 99.81 ms |
 | Filtered uploaded hybrid | 103.23 ms |
 
-The benchmark measured 1,200 warm requests
-across three CPU thread configurations.
+These are local development benchmarks, not production-scale capacity estimates or service-level guarantees. The personalized engine benchmark excludes HTTP overhead, concurrent workloads, cold starts, and separate stored-profile lookup measurements.
 
-All evaluated scenarios achieved 100% repeated
-ranking stability within each configuration.
+## Technology stack
 
-These results describe a local development
-benchmark, not production-scale capacity.
-### Context-Aware Recommendation Documentation
-
-- [Recommendation Engine](docs/recommendation_engine.md) — architecture, ranking methodology, context matching, missing-prediction policies, and explanations.
-- [Recommendation CLI](docs/recommendation_cli.md) — command-line usage and configuration.
-- [Recommendation Testing](docs/recommendation_testing.md) — unit, integration, API, database, and concurrency testing.
-- [Recommendation API Benchmark](docs/recommendation_api_benchmark.md) — cold-start latency, throughput, CPU efficiency, memory consumption, and scalability evaluation.
-
-
-- [Hybrid Retrieval Architecture](docs/hybrid_retrieval.md)
-- [Performance Benchmarks](docs/benchmarks.md)
-
-### Aesthetic Intelligence Dashboard
-
-![Aesthetic Intelligence Dashboard](docs/images/aesthetic-intelligence-demo.png)
-
-## Optional IAQA Model Setup
-
-Install the required dependencies:
-
-    python -m pip install -e ".[vision,iaqa,database,retrieval,dashboard]"
-
-Configure the local environment using `.env.example`.
-
-The research checkpoints must be obtained separately
-and placed in the configured local checkpoint paths.
-
-Enable the service by setting:
-
-    VAI_IAQA_ENABLED=true
-
-The IAQA service is disabled by default when
-research checkpoints are unavailable.
-
-
-## Technology Stack
-| Image Processing and Data Validation | Pillow, Pydantic |
-### Currently Implemented
-
-| Category | Technologies |
+| Category | Implemented technologies |
 |---|---|
-| Programming | Python |
-| API Development | FastAPI, Uvicorn, Swagger UI |
-| Automated Testing | Pytest, HTTPX |
-| Code Quality | Ruff |
-| Version Control | Git, GitHub |
-| Continuous Integration | GitHub Actions |
-| Containerization | Docker |
-| Dependency Management | Dependabot |
-| Computer Vision | PyTorch, Torchvision, DINOv2 |
-| Foundation Models | Hugging Face Transformers |
-| Numerical Computing | NumPy |
-| Performance Benchmarking | Psutil, Python |
-| Vector Database | Qdrant |
-| Visual Retrieval | Cosine Similarity, Top-K Search |
-| Vector Indexing | Batch Upsert, UUID |
-| Interactive Dashboard | Streamlit |
-| API Communication | REST, Requests |
-| Model Serving | Lazy Loading, CPU Inference |
-| Relational Database | PostgreSQL |
-| Object Relational Mapping | SQLAlchemy |
-| Database Driver | Psycopg |
-| Database Migrations | Alembic |
-| Configuration Management | Pydantic Settings |
+| Language | Python 3.11+ |
+| Computer vision | PyTorch, Torchvision, DINOv2, CLIP, timm, Albumentations, OpenCV, Pillow |
+| Foundation model integration | Hugging Face Transformers |
+| Numerical computing | NumPy |
+| Vector database | Qdrant |
+| Relational database | PostgreSQL, SQLAlchemy, Psycopg, Alembic |
+| Validation and configuration | Pydantic, Pydantic Settings |
+| Backend | FastAPI, Uvicorn, Swagger UI |
+| Frontend | Streamlit, Requests |
+| Testing and benchmarking | Pytest, HTTPX, Psutil |
+| Engineering and deployment foundation | Git, GitHub Actions, Ruff, Dependabot, Docker |
 
-### Planned Technologies
-
-| Category | Technologies |
-|---|---|
-| Computer Vision and Deep Learning | CLIP |
-| Vector Database |
-| Structured Data Management | PostgreSQL, SQLAlchemy |
-| Multimodal AI and Reasoning | LLMs, VLMs, RAG |
-| Explainable AI | SHAP, LIME, Counterfactual Explanations |
-| Model Management and MLOps | MLflow |
-| User Interface | Streamlit |
-| Cloud Deployment | Microsoft Azure |
-
-## Getting Started
+## Getting started
 
 ### Requirements
 
-- Python 3.11
-- Git
-- Docker (optional for local development)
+- Python 3.11 or newer (CI uses Python 3.11).
+- Git.
+- PostgreSQL for structured metadata, aesthetic prediction persistence, and recommendation profiles.
+- Internet access for the initial download of pretrained foundation models.
+- Optional research checkpoints for aesthetic inference.
+- Docker is optional for local development.
 
-### Local Installation
-
-Clone the repository:
+### Installation
 
 ```bash
 git clone https://github.com/Maedeh-Daryanavard/visual-asset-intelligence.git
 cd visual-asset-intelligence
 ```
 
-Create a virtual environment on Windows:
+Create and activate a virtual environment on Windows:
 
 ```powershell
 py -3.11 -m venv .venv
-```
-
-Activate the environment:
-
-```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the project and development dependencies:
+For the minimal API and development tools:
 
 ```bash
 python -m pip install -e ".[dev]"
 ```
 
-Run the application:
-
-```bash
-python -m uvicorn visual_asset_intelligence.main:app --reload
-```
-
-The API is available at:
-
-http://127.0.0.1:8000
-
-Interactive API documentation:
-
-http://127.0.0.1:8000/docs
-
-### API Endpoints
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/` | GET | Application information |
-| `/health` | GET | Service health check |
-| `/docs` | GET | Interactive API documentation |
-| GET | `/retrieval/semantic-stats` | CLIP collection and runtime statistics |
-| POST | `/retrieval/search-by-text` | Natural-language image retrieval |
-## Image Ingestion
-
-Place local images inside:
-
-`data/raw/images/`
-
-Run the image ingestion pipeline:
-
-```bash
-python scripts/ingest_images.py
-```
-
-Alternatively, specify custom input and output paths:
-
-```bash
-python scripts/ingest_images.py --input-dir data/raw/images --output outputs/image_metadata.json
-```
-
-The pipeline validates images, extracts structured metadata, detects exact duplicate files using SHA-256, and skips corrupted images.
-
-Datasets and generated metadata are excluded from version control.
-
-## Visual Embedding Extraction
-
-The platform uses a pretrained DINOv2 ViT-S/14 model to
-extract normalized 384-dimensional visual embeddings.
-
-### Install Computer Vision Dependencies
+For the full CPU retrieval, database, and dashboard workflow:
 
 ```bash
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -e ".[dev,vision]"
+python -m pip install -e ".[dev,vision,retrieval,database,dashboard]"
 ```
 
-### Extract Visual Embeddings
+For optional research-model inference, additionally install:
 
 ```bash
-python scripts/extract_embeddings.py --batch-size 4
+python -m pip install -e ".[iaqa]"
 ```
 
-Embeddings and associated metadata are saved to:
+### Database configuration
 
-- `outputs/embeddings/vectors.npy`
-- `outputs/embeddings/metadata.json`
-
-The model is downloaded automatically during its first use.
-
-### Recommendation API Performance
-
-Evaluated on an Intel Core i7 CPU without GPU acceleration.
-
-| Metric | Result |
-|---|---:|
-| Measured HTTP requests | 12,000 |
-| Benchmark configurations | 75 |
-| Request success rate | 100% |
-| Ordered ranking stability | 100% |
-| Indexed recommendation latency | 5.74 ms |
-| Text recommendation latency | 20.65 ms |
-| Hybrid recommendation latency | 23.30 ms |
-| Maximum indexed throughput | 256.76 requests/s |
-| Maximum text throughput | 52.62 requests/s |
-| Maximum hybrid throughput | 49.00 requests/s |
-| Maximum sampled server RSS | 637.44 MiB |
-
-Latency values represent mean sequential HTTP latency using four PyTorch intra-op threads. Maximum throughput values are obtained from workload-specific thread and concurrency configurations.
-
-Experiments use 20 indexed assets, offline aesthetic predictions, and a single API worker.
-
-See the [Recommendation API Performance Evaluation](docs/recommendation_api_benchmark.md) for experimental methodology, CPU efficiency, cold-start behavior, concurrency analysis, reproducibility instructions, and limitations.
-
-## Visual Similarity Search
-
-The platform uses Qdrant to store and retrieve
-384-dimensional DINOv2 visual embeddings.
-
-### Install Retrieval Dependencies
-
-```bash
-python -m pip install -e ".[dev,retrieval]"
-```
-
-### Index Extracted Embeddings
-
-```bash
-python scripts/index_embeddings.py
-```
-
-### Search Similar Images
-
-```bash
-python scripts/search_images.py --image path/to/image.jpg --top-k 5
-```
-
-The query image must already be indexed.
-
-### Retrieval API
-
-```bash
-python -m uvicorn visual_asset_intelligence.main:app
-```
-
-Open the interactive API documentation:
-
-http://127.0.0.1:8000/docs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /retrieval/stats | Vector database statistics |
-| POST | /retrieval/search | Visual similarity search |
-
-### Retrieval Evaluation
-
-```bash
-python benchmarks/evaluate_retrieval.py --top-k 5 --num-queries 20
-```
-
-The evaluation measures agreement with exact cosine
-similarity search, query latency, and throughput.
-
-Qdrant runs in persistent local mode. Docker is not
-required for local development.
-
-Only one process should access the local database
-directory at a time.
-
-## Interactive Visual Search Dashboard
-
-Install the required dependencies:
-
-```bash
-python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -e ".[dev,vision,retrieval,dashboard]"
-```
-
-Start the backend:
-
-```bash
-python -m uvicorn visual_asset_intelligence.main:app
-```
-
-In a separate terminal, start the dashboard:
-
-```bash
-python -m streamlit run frontend/app.py
-```
-
-Open http://localhost:8501.
-
-The dashboard supports:
-
-- Uploading new query images.
-- Visual similarity search.
-- Configurable Top-K retrieval.
-- Similarity threshold filtering.
-- Retrieved image previews.
-- Asset metadata inspection.
-- Backend and database status monitoring.
-
-The frontend communicates with the backend through REST APIs.
-The DINOv2 model is loaded lazily during the first image search.
-
-### CLIP Multimodal Embeddings
-
-Extract CLIP embeddings:
-
-```bash
-python scripts/extract_clip_embeddings.py --threads 8 --batch-size 4
-```
-
-Index CLIP embeddings:
-
-```bash
-python scripts/index_clip_embeddings.py
-```
-
-Inspect vector database collections:
-
-```bash
-python scripts/inspect_vector_database.py
-```
-
-Run text-to-image retrieval:
-
-```bash
-python scripts/demo_text_search.py --query "A beautiful mountain landscape" --top-k 5
-```
-
-Benchmark CPU inference:
-
-```bash
-python benchmarks/benchmark_clip.py --threads 8 --batch-size 4 --num-images 20
-```
-
-### Preliminary CPU Performance
-
-| Metric | Result |
-|---|---:|
-| Mean image encoding latency | 55.38 ms |
-| Mean text encoding latency | 11.07 ms |
-| Batch image throughput | 30.46 images/s |
-| Sampled process RSS | 880.45 MiB |
-
-Measured using 8 CPU threads and a batch size of 4 on a local 20-image benchmark.
-
-See [Benchmark Documentation](docs/benchmarks.md) for experimental details and limitations.
-## Structured Metadata Storage
-
-The platform uses PostgreSQL to manage structured
-visual asset metadata, while Qdrant stores visual
-embeddings and supports similarity search.
-
-### Database Setup
-
-1. Install PostgreSQL.
-2. Create a dedicated database and application user.
-3. Copy `.env.example` to `.env`.
-4. Configure the database credentials locally.
-
-Install database dependencies:
-
-```bash
-python -m pip install -e ".[dev,database,retrieval]"
-```
-
-Apply database migrations:
+1. Install PostgreSQL and create a dedicated database and application user.
+2. Copy `.env.example` to `.env` and configure the local database credentials.
+3. Apply migrations:
 
 ```bash
 python -m alembic upgrade head
 ```
 
-Synchronize image metadata:
+Qdrant runs in persistent local mode. Only one process should access its storage directory at a time. Stop the API before running standalone indexing, search, or engine benchmark commands that open the same local Qdrant storage.
+
+### Prepare image assets
+
+Place images in `data/raw/images/`, then run:
 
 ```bash
+python scripts/ingest_images.py
+python scripts/extract_embeddings.py --batch-size 4
+python scripts/index_embeddings.py
 python scripts/sync_metadata.py
+python scripts/extract_clip_embeddings.py --threads 8 --batch-size 4
+python scripts/index_clip_embeddings.py
+python scripts/sync_clip_metadata.py
 ```
 
-PostgreSQL stores structured image metadata and
-embedding registration records.
+Generated metadata and embeddings are stored under `outputs/`. Datasets, local databases, generated outputs, credentials, and research checkpoints should not be committed.
 
-Qdrant remains responsible for vector storage
-and similarity-based retrieval.
+### Optional aesthetic prediction setup
 
-Database credentials must never be committed
-to the repository.
+Obtain the research checkpoints separately and place them in the paths configured in `.env`. Set `VAI_IAQA_ENABLED=true` to enable aesthetic inference through the API. The service is disabled by default when not configured.
 
-## Automated Testing
-
-Run the automated test suite:
+Populate stored predictions before running aesthetic-aware recommendations:
 
 ```bash
-python -m pytest -v
+python -m scripts.predict_aesthetics --threads 4 --limit 20
 ```
 
+Adjust the limit to your dataset. Recommendation requests require the exact aesthetic model version associated with the stored predictions. The CLI can derive the version from the configured checkpoint or accept an explicit `--model-version`.
 
-## Code Quality
+See [IAQA Model Card](docs/iaqa_model_card.md) and [Research Reproducibility](docs/iaqa_reproducibility.md).
 
-Run linting and formatting checks:
+### Run the API and dashboard
 
 ```bash
+python -m uvicorn visual_asset_intelligence.main:app --host 127.0.0.1 --port 8000
+```
+
+API: <http://127.0.0.1:8000> · Swagger UI: <http://127.0.0.1:8000/docs>
+
+In a separate terminal:
+
+```bash
+python -m streamlit run frontend/app.py
+```
+
+Dashboard: <http://localhost:8501>
+
+## Usage examples
+
+The following CLI examples assume that the required vectors and metadata have been indexed. Replace the sample image paths with your own local assets. Stop the API before running commands that open Qdrant directly.
+
+### Visual and semantic retrieval
+
+```bash
+python scripts/search_images.py --image data/raw/images/1042.jpg --top-k 5
+python scripts/search_by_text.py --query "A beautiful mountain landscape" --top-k 5
+```
+
+### Hybrid retrieval
+
+```bash
+python scripts/search_hybrid.py --image data/raw/images/1042.jpg --query "A beautiful mountain landscape" --visual-weight 0.5 --semantic-weight 0.5 --top-k 5
+```
+
+Uploaded-image hybrid search:
+
+```bash
+python scripts/search_uploaded_hybrid.py --image data/queries/modified_1042.png --query "A beautiful mountain landscape" --top-k 5
+```
+
+Metadata-filtered search:
+
+```bash
+python scripts/search_hybrid.py --query "A beautiful mountain landscape" --orientation square --image-format JPEG --min-width 200 --top-k 5
+```
+
+### Context-aware recommendation
+
+```bash
+python -m scripts.recommend_images --query "A beautiful mountain landscape" --target-scene landscape --top-k 5 --candidate-k 20 --explain
+```
+
+### Personalized recommendation
+
+Create a local JSON file named `outputs/color_profile.json`:
+
+```json
+{
+  "name": "Color-focused photographer",
+  "preferences": [
+    {"attribute_name": "ColorHarmony", "target": 1.0, "importance": 1.0},
+    {"attribute_name": "VividColor", "target": 1.0, "importance": 0.8}
+  ]
+}
+```
+
+Run an inline-profile recommendation:
+
+```bash
+python -m scripts.recommend_images --query "A beautiful mountain landscape" --target-scene landscape --profile-json outputs/color_profile.json --explain
+```
+
+Alternatively, create a profile using `POST /profiles`, then use its returned UUID:
+
+```bash
+python -m scripts.recommend_images --query "A beautiful mountain landscape" --profile-id PROFILE_UUID --explain
+```
+
+Replace `PROFILE_UUID` with the actual stored profile ID. The profile endpoints are intended for trusted local development; authentication and ownership enforcement are not implemented.
+
+## REST API reference
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Application information |
+| GET | `/health` | Health check |
+| GET | `/docs` | Interactive API documentation |
+| GET | `/retrieval/stats` | Visual vector statistics |
+| POST | `/retrieval/search` | Indexed visual search |
+| POST | `/retrieval/search-by-image` | Uploaded-image search |
+| GET | `/retrieval/thumbnail/{asset_id}` | Local image thumbnail |
+| GET | `/retrieval/semantic-stats` | Semantic retrieval statistics |
+| POST | `/retrieval/search-by-text` | Natural-language retrieval |
+| GET | `/retrieval/hybrid-stats` | Hybrid retrieval statistics |
+| POST | `/retrieval/search-hybrid` | Indexed hybrid retrieval |
+| POST | `/retrieval/search-hybrid-by-image` | Uploaded hybrid retrieval |
+| GET | `/aesthetics/model-info` | Aesthetic model configuration |
+| POST | `/aesthetics/predict` | Analyze uploaded image |
+| POST | `/aesthetics/predict/{asset_id}` | Analyze registered asset |
+| GET | `/aesthetics/results/{asset_id}` | Retrieve stored prediction |
+| GET | `/aesthetics/stats` | Prediction statistics |
+| POST | `/recommendation/recommend` | Standard or personalized recommendations |
+| GET | `/recommendation/stats` | Recommendation coverage and statistics |
+| GET | `/recommendation/config` | Supported ranking configuration |
+| POST | `/profiles` | Create preference profile |
+| GET | `/profiles` | List profiles with pagination |
+| GET | `/profiles/{profile_id}` | Retrieve profile |
+| PUT | `/profiles/{profile_id}` | Replace profile |
+| DELETE | `/profiles/{profile_id}` | Delete profile |
+
+Optional endpoints depend on installed dependencies and local configuration. Consult Swagger UI for request schemas and available routes.
+
+## Testing and reproducibility
+
+```bash
+python -m pytest -q
 python -m ruff check .
 python -m ruff format --check .
 ```
 
-Apply automatic formatting:
+Real PostgreSQL integration tests require a dedicated test database, applied migrations, and `VAI_RUN_DB_TESTS=1`. Never point database integration tests at the application database.
+
+The targeted recommendation/API/CLI regression suite passed 265 tests. Real HTTP validation passed all 25 reported profile and recommendation checks, including inline/stored equivalence, invalid inputs, missing profiles, legacy ranking compatibility, and temporary profile cleanup.
+
+Selected evaluation commands (with the corresponding local benchmark assets and predictions prepared):
 
 ```bash
-python -m ruff format .
+python benchmarks/evaluate_retrieval.py --top-k 5 --num-queries 20
+python -m scripts.evaluate_preference_effect
+python -m benchmarks.benchmark_personalization --threads 4 --repeats 100 --warmup 5
 ```
 
-
-### Text-to-Image Retrieval
-
-Start the API:
+For real HTTP validation, start the API first and run:
 
 ```bash
-python -m uvicorn visual_asset_intelligence.main:app
+python -m scripts.validate_profile_api
+python -m scripts.validate_personalized_api
 ```
 
-Example request:
+The personalization evaluation scripts use the local 20-image benchmark and its recorded model version. Adapt these constants for other datasets or checkpoints.
+
+## Continuous integration and containerization
+
+GitHub Actions runs Linux-based code quality checks, automated tests, optional dependency integration tests, PostgreSQL integration tests, Docker builds, and API container smoke tests. Dependabot manages dependency update proposals.
+
+The Dockerfile provides a reproducible base API container. Local Docker Desktop is not required.
 
 ```bash
-curl -X POST http://127.0.0.1:8000/retrieval/search-by-text \
-  -H "Content-Type: application/json" \
-  -d '{"query":"A beautiful mountain landscape","top_k":5}'
+docker build -t visual-asset-intelligence:dev .
+docker run --name vai-api -d -p 127.0.0.1:8000:8000 visual-asset-intelligence:dev
 ```
 
-### CLI Usage
-
-Stop the API before accessing the local Qdrant storage
-from a separate process.
-
-```bash
-python scripts/search_by_text.py \
-  --query "A beautiful mountain landscape" \
-  --top-k 5
-```
-
-### PostgreSQL Synchronization
-
-```bash
-python scripts/sync_clip_metadata.py
-```
-
-### Semantic API Benchmark
-
-Start the API with four CPU threads:
-
-```bash
-python -c "import torch; torch.set_num_threads(4); import uvicorn; uvicorn.run('visual_asset_intelligence.main:app', host='127.0.0.1', port=8000)"
-```
-
-Run the benchmark from a separate terminal:
-
-```bash
-python benchmarks/benchmark_semantic_api.py --num-requests 50 --warmup 5
-```
-
-The API achieved a preliminary mean HTTP latency of
-18.04 ms and approximately 55 sequential requests per
-second using four CPU threads and 20 indexed images.
-
-See `docs/benchmarks.md` for experimental details.
-
-## Documentation
-
-- [IAQA Model Card](docs/iaqa_model_card.md)
-- [Benchmark Results](docs/benchmarks.md)
-- [Research Reproducibility](docs/iaqa_reproducibility.md)
-
-## Continuous Integration
-
-GitHub Actions automatically performs:
-
-- Dependency installation.
-- Code quality and formatting checks.
-- Automated API testing.
-- Docker image builds.
-- Container startup and readiness checks.
-- API endpoint smoke testing.
-- Container status and log inspection.
-
-The CI workflow runs in a Linux environment, independently of the local development operating system.
-
-## Containerization
-
-The project includes a Dockerfile for reproducible container-based execution.
-
-Local development does not require Docker Desktop. Docker builds and container smoke tests are performed in the GitHub Actions Linux environment.
-
-For environments with Docker installed, build the image:
-
-```bash
-docker build -t visual-asset-intelligence:0.1.0 .
-```
-
-Start the container:
-
-```bash
-docker run --name vai-api -d -p 127.0.0.1:8000:8000 visual-asset-intelligence:0.1.0
-```
-
-API documentation is available at:
-
-http://localhost:8000/docs
-
-Stop and remove the container:
+Open <http://localhost:8000/docs>. Stop and remove the container when finished:
 
 ```bash
 docker stop vai-api
 docker rm vai-api
 ```
 
+The base container smoke test does not constitute a full deployment of the optional model, database, and dashboard services.
 
-## Development Roadmap
+## Documentation
+
+| Document | Scope |
+|---|---|
+| [IAQA Model Card](docs/iaqa_model_card.md) | Research model and prediction architecture |
+| [Research Reproducibility](docs/iaqa_reproducibility.md) | Checkpoints and inference reproducibility |
+| [Hybrid Retrieval Architecture](docs/hybrid_retrieval.md) | Multimodal search and rank fusion |
+| [Recommendation Engine](docs/recommendation_engine.md) | Context-aware ranking and missing-data policies |
+| [Recommendation CLI](docs/recommendation_cli.md) | Recommendation command-line usage |
+| [Recommendation Testing](docs/recommendation_testing.md) | Unit, integration, API, database and concurrency tests |
+| [Recommendation API Benchmark](docs/recommendation_api_benchmark.md) | HTTP latency, throughput, memory and cold starts |
+| [User Preference Ranking](docs/user_preference_ranking.md) | Personalization, explanations and controlled evaluation |
+| [Performance Benchmarks](docs/benchmarks.md) | Retrieval and model performance experiments |
+
+## Development roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Software engineering foundation | Completed |
+| 1 | Visual retrieval MVP | Completed — v0.1.0 |
+| 2 | Multimodal intelligence and recommendation | In progress |
+| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | Planned |
+| 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Planned |
+| 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
+| 6 | Full containerized deployment and Microsoft Azure integration | Planned |
+
+### Phase 2 checklist
 
 - [x] PostgreSQL integration
 - [x] Relational database design
 - [x] SQLAlchemy ORM
 - [x] Alembic migrations
-- [x] Metadata synchronization
+- [x] PostgreSQL–Qdrant metadata synchronization
 - [x] Scene-aware IAQA model integration
 - [x] Overall aesthetic score prediction
 - [x] Aesthetic attribute prediction
@@ -704,54 +453,23 @@ docker rm vai-api
 - [x] CLIP multimodal embeddings
 - [x] Text-to-image retrieval
 - [x] Hybrid multimodal retrieval
-- [ ] Context-aware recommendation
-- [ ] User preference-based ranking
-- [ ] Recommendation evaluation
-- [ ] Dashboard extension
+- [x] Context-aware recommendation
+- [x] User preference-based ranking (implemented and locally validated)
+- [ ] Comprehensive recommendation evaluation
+- [ ] Multimodal and personalized recommendation dashboard extension
 - [ ] Release v0.2.0
 
-## Project Status
+The existing visual and aesthetic dashboards and component-level evaluations are implemented. The remaining evaluation and dashboard tasks refer to comprehensive cross-component evaluation and expanded recommendation interfaces.
 
-**Phase 0 - Software Engineering Foundation: Completed**
+## Current limitations
 
-The project now includes a modular Python architecture, a functional FastAPI backend, automated API testing, code quality checks, continuous integration, CI-based Docker container validation, and automated dependency management.
-
-The next development phase focuses on image ingestion, visual embedding extraction, vector databases, and similarity-based image retrieval.
-
-Local development does not require Docker Desktop.
-## Project Status
-
-**Phase 1 - Visual Retrieval MVP: Completed**
-
-The platform supports validated image ingestion,
-self-supervised visual representation extraction,
-persistent vector storage, similarity-based image
-retrieval, metadata filtering, REST API access,
-and performance evaluation.
-
-The next development phase focuses on scene-aware
-image aesthetic assessment, multimodal retrieval,
-and context-aware recommendation.
-
-### Phase 2 — Context-Aware Recommendation
-
-- [x] PostgreSQL integration
-- [x] SQLAlchemy ORM and Alembic migrations
-- [x] Structured metadata synchronization
-- [x] Scene-aware IAQA model integration
-- [x] Overall aesthetic score prediction
-- [x] Aesthetic attribute prediction
-- [x] Scene classification
-- [x] Aesthetic REST API
-- [x] Aesthetic dashboard
-- [x] CPU inference benchmarking
-- [ ] CLIP multimodal embeddings
-- [ ] Text-to-image retrieval
-- [ ] Hybrid retrieval
-- [ ] Context-aware recommendation
-- [ ] User preference-based ranking
-- [ ] Recommendation evaluation
-- [ ] Release v0.2.0
+- Local evaluation uses a small 20-image dataset and synthetic preference profiles; larger-scale and human-annotated evaluation remains necessary.
+- Recommendation uses explicit preferences, not learned user behavior or collaborative filtering.
+- Aesthetic predictions are model estimates, not ground-truth user judgments.
+- Local Qdrant storage is intended for single-process access; production-scale deployment has not been validated.
+- Research checkpoints and datasets are not bundled.
+- Uploaded-image recommendation, profile authentication, and ownership enforcement are not implemented.
+- Advanced XAI, LLM/RAG reasoning, adaptive ANN–SNN serving, and cloud deployment remain planned capabilities.
 
 ## Author
 
@@ -761,9 +479,6 @@ AI Researcher | Computer Vision | Machine Learning | Applied AI
 
 ## License
 
-The source code of this project is licensed under the MIT License.
+The source code is licensed under the MIT License. See [LICENSE](LICENSE).
 
-Third-party models, datasets, and other external resources remain subject to their respective licenses and usage restrictions.
-
-See the [LICENSE](LICENSE) file for details.
-
+Third-party models, datasets, and external resources remain subject to their respective licenses and usage restrictions.
