@@ -9,6 +9,10 @@ from visual_asset_intelligence.database.models.base import Base
 from visual_asset_intelligence.database.models.embedding import (
     EmbeddingRecord,
 )
+from visual_asset_intelligence.database.models.preference import (
+    AttributePreferenceRecord,
+    UserProfileRecord,
+)
 
 __all__ = [
     "Asset",
@@ -16,4 +20,6 @@ __all__ = [
     "EmbeddingRecord",
     "AestheticPredictionRecord",
     "AttributePredictionRecord",
+    "UserProfileRecord",
+    "AttributePreferenceRecord",
 ]

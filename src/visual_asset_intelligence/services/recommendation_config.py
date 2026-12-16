@@ -5,9 +5,14 @@ from typing import get_args
 from visual_asset_intelligence.schemas.hybrid_search import (
     HybridSearchRequest,
 )
+from visual_asset_intelligence.schemas.preferences import (
+    AttributeName,
+    PreferenceProfile,
+)
 from visual_asset_intelligence.schemas.recommendation import (
     ContextMatchingMode,
     MissingPredictionPolicy,
+    PreferenceMissingPolicy,
     RecommendationRequest,
     RecommendationWeights,
     SceneLabel,
@@ -28,6 +33,22 @@ def get_recommendation_configuration() -> RecommendationConfigResponse:
 
     retrieval_schema = HybridSearchRequest.model_json_schema()
 
+    personalized_request = RecommendationRequest(
+        retrieval={
+            "query": "Configuration example",
+        },
+        aesthetic_model_version="configuration-example",
+        preference_profile=PreferenceProfile(
+            name="Configuration example",
+            preferences=[
+                {
+                    "attribute_name": "ColorHarmony",
+                    "target": 1.0,
+                    "importance": 1.0,
+                }
+            ],
+        ),
+    )
     return RecommendationConfigResponse(
         supported_query_modes=[
             "text",
@@ -62,4 +83,11 @@ def get_recommendation_configuration() -> RecommendationConfigResponse:
         uploaded_image_recommendation=False,
         metadata_filtering_supported=True,
         ranking_explanations_supported=True,
+        supported_preference_attributes=list(get_args(AttributeName)),
+        supported_preference_missing_policies=list(get_args(PreferenceMissingPolicy)),
+        default_preference_missing_policy=(
+            recommendation_fields["preference_missing_policy"].default
+        ),
+        default_personalized_weights=(personalized_request.weights),
+        max_preference_attributes=len(get_args(AttributeName)),
     )

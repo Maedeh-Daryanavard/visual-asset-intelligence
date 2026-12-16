@@ -4,9 +4,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from visual_asset_intelligence.schemas.preferences import AttributeName
 from visual_asset_intelligence.schemas.recommendation import (
     ContextMatchingMode,
     MissingPredictionPolicy,
+    PreferenceMissingPolicy,
     RecommendationWeights,
     SceneLabel,
 )
@@ -106,3 +108,25 @@ class RecommendationConfigResponse(BaseModel):
     metadata_filtering_supported: bool = True
 
     ranking_explanations_supported: bool = True
+
+    personalization_supported: bool = True
+
+    inline_preferences_supported: bool = True
+
+    stored_profiles_supported: bool = True
+
+    attribute_explanations_supported: bool = True
+
+    supported_preference_attributes: list[AttributeName]
+
+    supported_preference_missing_policies: list[PreferenceMissingPolicy]
+
+    default_preference_missing_policy: PreferenceMissingPolicy
+
+    default_personalized_weights: RecommendationWeights
+
+    max_preference_attributes: int = Field(ge=1)
+
+    preference_target_range: tuple[float, float] = (0.0, 1.0)
+
+    preference_importance_range: tuple[float, float] = (0.0, 1.0)

@@ -9,6 +9,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from scripts.recommend_images import build_request
+
 pytest.importorskip("torch")
 pytest.importorskip("sqlalchemy")
 pytest.importorskip("psycopg")
@@ -158,9 +160,14 @@ def test_default_arguments():
     assert args.threads == 4
     assert args.rrf_k == 60
 
-    assert args.retrieval_weight == pytest.approx(0.60)
-    assert args.aesthetic_weight == pytest.approx(0.25)
-    assert args.context_weight == pytest.approx(0.15)
+    assert args.retrieval_weight is None
+    assert args.aesthetic_weight is None
+    assert args.context_weight is None
+    assert args.preference_weight is None
+
+    assert args.profile_id is None
+    assert args.profile_json is None
+    assert args.preference_missing_policy == "strict"
 
     assert args.context_mode == "exact"
     assert args.missing_policy == "retrieval_only"
@@ -896,3 +903,91 @@ def test_main_output_failure_closes_store(
     assert "Cannot write output file" in capsys.readouterr().err
 
     mocked_runtime.manager.close.assert_called_once()
+
+
+def test_standard_request_default_weights():
+    args = parse_args(
+        "--query",
+        "mountain",
+        "--target-scene",
+        "landscape",
+        "--model-version",
+        "test-version",
+    )
+
+    request = build_request(args)
+
+    assert request.weights.retrieval == pytest.approx(0.60)
+    assert request.weights.aesthetic == pytest.approx(0.25)
+    assert request.weights.context == pytest.approx(0.15)
+    assert request.weights.preference == pytest.approx(0.0)
+
+
+def test_personalized_request_default_weights():
+    args = parse_args(
+        "--query",
+        "mountain",
+        "--target-scene",
+        "landscape",
+        "--model-version",
+        "test-version",
+        "--profile-id",
+        "00000000-0000-0000-0000-000000000001",
+    )
+
+    request = build_request(args)
+
+    assert request.weights.retrieval == pytest.approx(0.45)
+    assert request.weights.aesthetic == pytest.approx(0.20)
+    assert request.weights.context == pytest.approx(0.15)
+    assert request.weights.preference == pytest.approx(0.20)
+
+
+def test_personalized_request_partial_weight_override():
+    args = parse_args(
+        "--query",
+        "mountain",
+        "--target-scene",
+        "landscape",
+        "--model-version",
+        "test-version",
+        "--profile-id",
+        "00000000-0000-0000-0000-000000000001",
+        "--preference-weight",
+        "0.40",
+    )
+
+    request = build_request(args)
+
+    assert request.weights.retrieval == pytest.approx(0.45)
+    assert request.weights.aesthetic == pytest.approx(0.20)
+    assert request.weights.context == pytest.approx(0.15)
+    assert request.weights.preference == pytest.approx(0.40)
+
+
+def test_profile_sources_are_mutually_exclusive():
+    with pytest.raises(SystemExit) as exc_info:
+        parse_args(
+            "--query",
+            "mountain",
+            "--profile-id",
+            "00000000-0000-0000-0000-000000000001",
+            "--profile-json",
+            "profile.json",
+        )
+
+    assert exc_info.value.code == 2
+
+
+def test_preference_weight_without_profile_is_rejected():
+    args = parse_args(
+        "--query",
+        "mountain",
+        "--model-version",
+        "test-version",
+        "--preference-weight",
+        "0.20",
+    )
+
+    with pytest.raises(ValueError):
+        build_request(args)

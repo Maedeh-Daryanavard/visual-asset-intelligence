@@ -74,12 +74,15 @@ def normalize_recommendation_weights(
     retrieval_active: bool = True,
     aesthetic_active: bool = True,
     context_active: bool = True,
+    preference_active: bool = False,
 ) -> RecommendationWeights:
     """Normalize weights over active recommendation criteria."""
+
     active_weights = {
         "retrieval": (weights.retrieval if retrieval_active else 0.0),
         "aesthetic": (weights.aesthetic if aesthetic_active else 0.0),
         "context": (weights.context if context_active else 0.0),
+        "preference": (weights.preference if preference_active else 0.0),
     }
 
     total = math.fsum(active_weights.values())
@@ -91,4 +94,5 @@ def normalize_recommendation_weights(
         retrieval=active_weights["retrieval"] / total,
         aesthetic=active_weights["aesthetic"] / total,
         context=active_weights["context"] / total,
+        preference=active_weights["preference"] / total,
     )

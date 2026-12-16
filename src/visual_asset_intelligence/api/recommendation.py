@@ -7,6 +7,7 @@ from sqlalchemy.exc import OperationalError
 
 from visual_asset_intelligence.core.exceptions import (
     AssetNotFoundError,
+    ProfileNotFoundError,
 )
 from visual_asset_intelligence.recommendation.engine import (
     RecommendationEngine,
@@ -57,14 +58,14 @@ def get_recommendation_engine(
 @router.post(
     "/recommend",
     response_model=RecommendationResponse,
-    summary="Generate context-aware recommendations",
+    summary="Generate personalized context-aware recommendations",
     description=(
         "Recommend visual assets using multimodal retrieval, "
         "stored aesthetic predictions, scene compatibility, "
-        "and configurable ranking weights."
+        "optional user preferences, and configurable ranking weights."
     ),
     responses={
-        404: {"description": "Indexed query asset was not found."},
+        404: {"description": "Indexed query asset orpreference profile was not found."},
         503: {"description": "Required recommendation resources are unavailable."},
         500: {"description": "Unexpected recommendation failure."},
     },
@@ -79,6 +80,12 @@ def recommend(
 
     try:
         return engine.recommend(payload)
+
+    except ProfileNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Preference profile not found.",
+        ) from exc
 
     except AssetNotFoundError as exc:
         raise HTTPException(

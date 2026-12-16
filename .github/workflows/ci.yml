@@ -228,7 +228,13 @@ jobs:
             tests/test_recommendation_policy_ranking.py \
             tests/test_recommendation_reranking.py \
             tests/test_recommendation_schemas.py \
-            tests/test_recommendation_stats_service.py
+            tests/test_recommendation_stats_service.py \
+            tests/test_attribute_normalization.py \
+            tests/test_personalized_ranking.py \
+            tests/test_personalized_scoring.py \
+            tests/test_preference_matching.py \
+            tests/test_preference_schemas.py \
+            tests/test_profile_api.py
   dashboard-tests:
     name: Dashboard Installation Check
     runs-on: ubuntu-latest
@@ -315,7 +321,8 @@ jobs:
             tests/test_multimodal_database.py \
             tests/test_hybrid_integration.py \
             tests/test_aesthetic_batch_database.py \
-            tests/test_recommendation_stats_database.py
+            tests/test_recommendation_stats_database.py \
+            tests/test_preference_database.py
 
   iaqa-tests:
     name: Aesthetic Intelligence Tests
