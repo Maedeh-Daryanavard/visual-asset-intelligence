@@ -6,7 +6,7 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Visual Retrieval MVP released as v0.1.0. Phase 2 multimodal retrieval, explainable personalized recommendations, comprehensive evaluation, and the interactive dashboard are implemented and locally validated. The v0.2.0 release is pending.
+**Development status:** Phase 2 completed - v0.2.0.
 
 ## Interactive intelligence dashboard
 
@@ -14,18 +14,18 @@ The Streamlit workspace includes a live library overview, a paginated asset expl
 
 See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and usage.
 
-### Earlier dashboard previews
 
-#### Visual similarity search
+## Interactive Dashboard
 
-![Visual Asset Intelligence Dashboard](docs/images/visual-search-demo.png)
-
-#### Aesthetic intelligence
-
-![Aesthetic Intelligence Dashboard](docs/images/aesthetic-intelligence-demo.png)
-
-These screenshots show the earlier visual and aesthetic interface. The expanded workspace also provides multimodal search, personalized recommendation, profile management and evaluation analytics.
-
+### Dashboard Overview
+![Dashboard Overview](docs/images/dashboard-overview-v020.png)
+### Intelligent Search
+![Dashboard Overview](docs/images/multimodal-search-v020.png.png)
+### Explainable Recommendations
+![Dashboard Overview](docs/images/personalized-recommendations-v020.png.png)
+![Dashboard Overview](docs/images/personalized-recommendations2-v020.png.png)
+### Evaluation Analytics
+![Evaluation Analytics](docs/images/evaluation-analytics-v020.png)
 ## Implemented capabilities
 
 | Component | Capabilities |
@@ -523,8 +523,8 @@ The base container smoke test does not constitute a full deployment of the optio
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Software engineering foundation | Completed |
-| 1 | Visual retrieval MVP | Completed — v0.1.0 |
-| 2 | Multimodal intelligence and recommendation | Implementation complete; v0.2.0 release pending |
+| 1 | Visual retrieval MVP | Completed - v0.1.0 |
+| 2 | Multimodal intelligence and recommendation | Completed - v0.2.0 |
 | 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | Planned |
 | 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Planned |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
