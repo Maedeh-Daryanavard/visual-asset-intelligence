@@ -150,7 +150,31 @@ The hybrid retrieval API benchmark measured 1,200 warm requests across three CPU
 | Filtered uploaded hybrid | 103.23 ms |
 
 These are local development benchmarks, not production-scale capacity estimates or service-level guarantees. The personalized engine benchmark excludes HTTP overhead, concurrent workloads, cold starts, and separate stored-profile lookup measurements.
+## Recommendation System Evaluation
 
+The recommendation system has been systematically evaluated on a content-safe subset of 872 AADB images using 80 benchmark queries and six synthetic user preference profiles.
+
+### Key Results
+
+| Metric | Result |
+|---|---:|
+| Overall aesthetic prediction SRCC | 0.7067 |
+| Scene classification accuracy | 82.25% |
+| Context-aware NDCG@5 | 0.8155 |
+| Personalized mean NDCG@5 | 0.8168 |
+| Aesthetic reranking improvement | +10.6% |
+| Context-aware NDCG improvement over aesthetic reranking | +19.5% |
+| Personalized mean warm latency | 85.62 ms |
+| Benchmark ranking consistency | 300/300 |
+
+The evaluation includes controlled retrieval comparisons, component-level ablation studies, synthetic preference analysis, exploratory scene-cluster bootstrap intervals, and computational performance benchmarking.
+
+![Recommendation evaluation results](docs/evaluation/ranking_quality.png)
+
+- [Evaluation methodology and reproducibility](docs/recommendation_evaluation.md)
+- [Detailed quantitative results and charts](docs/evaluation/results.md)
+
+These results use scene-based relevance proxies and synthetic preference profiles rather than human user-study judgments. Latency measurements represent warm, serial, in-process requests on pre-indexed assets.
 ## Technology stack
 
 | Category | Implemented technologies |

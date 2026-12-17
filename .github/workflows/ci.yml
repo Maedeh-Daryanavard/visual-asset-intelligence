@@ -43,9 +43,44 @@ jobs:
         run: python -m ruff format --check .
 
       - name: Run automated tests
-        run: python -m pytest -v -rs
+        run: |
+          python -m pytest -v -rs \
+            --ignore=tests/test_evaluation_metrics.py \
+            --ignore=tests/test_extended_evaluation_metrics.py \
+            --ignore=tests/test_evaluation_references.py
       # - name: Run tests
       #   run: python -m pytest -v
+
+  evaluation-tests:
+    name: Evaluation Metrics and Reproducibility Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install evaluation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,evaluation]"
+          python -m pip check
+
+      - name: Run evaluation tests without datasets or checkpoints
+        run: |
+          python -m pytest \
+            tests/test_evaluation_metrics.py \
+            tests/test_extended_evaluation_metrics.py \
+            tests/test_evaluation_references.py \
+            tests/test_comparative_evaluation.py \
+            tests/test_evaluation_robustness.py \
+            tests/test_evaluation_reporting.py \
+            -v -rs
 
   docker-build:
     name: Docker Build and Smoke Test
@@ -365,6 +400,7 @@ jobs:
         run: |
           python -m pytest \
             tests/test_recommendation_cli.py \
+            tests/test_comparative_evaluation.py \
             -v -rs
       - name: Run IAQA tests and generate coverage report
         run: |
