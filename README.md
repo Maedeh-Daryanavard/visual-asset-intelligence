@@ -6,7 +6,7 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Phase 2 completed - v0.2.0.
+**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation supports offline mock validation. Real VLM and LLM adapters are pending.
 
 ## Interactive intelligence dashboard
 
@@ -440,6 +440,7 @@ Replace `PROFILE_UUID` with the actual stored profile ID. The profile endpoints 
 | POST | `/recommendation/recommend` | Standard or personalized recommendations |
 | GET | `/recommendation/stats` | Recommendation coverage and statistics |
 | GET | `/recommendation/config` | Supported ranking configuration |
+| GET | `/generation/config` | Generation provider registration status (no inference) |
 | POST | `/profiles` | Create preference profile |
 | GET | `/profiles` | List profiles with pagination |
 | GET | `/profiles/{profile_id}` | Retrieve profile |
@@ -517,6 +518,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Recommendation Evaluation](docs/recommendation_evaluation.md) | Comparative protocol and reproducibility |
 | [Evaluation Results](docs/evaluation/results.md) | Published aggregate results and plots |
 | [Dashboard](docs/dashboard.md) | Interactive workspace, configuration and limitations |
+| [Generation Architecture](docs/generation_architecture.md) | Provider contracts, resource limits and offline mock validation |
 
 ## Development roadmap
 
@@ -525,7 +527,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | 0 | Software engineering foundation | Completed |
 | 1 | Visual retrieval MVP | Completed - v0.1.0 |
 | 2 | Multimodal intelligence and recommendation | Completed - v0.2.0 |
-| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | Planned |
+| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | In progress - provider foundation |
 | 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Planned |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
 | 6 | Full containerized deployment and Microsoft Azure integration | Planned |
@@ -548,9 +550,9 @@ The base container smoke test does not constitute a full deployment of the optio
 - [x] User preference-based ranking (implemented and locally validated)
 - [x] Comprehensive recommendation evaluation
 - [x] Multimodal and personalized recommendation dashboard extension
-- [ ] Release v0.2.0
+- [x] Release v0.2.0
 
-All Phase 2 functional components and evaluation workflows are implemented. The remaining milestone is the v0.2.0 release.
+Phase 2 functional components and evaluation workflows are implemented and released in v0.2.0.
 
 ## Current limitations
 
