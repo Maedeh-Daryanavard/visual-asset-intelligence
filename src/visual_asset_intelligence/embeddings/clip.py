@@ -1,16 +1,20 @@
 """CLIP multimodal embedding extraction."""
 
+import os
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn.functional as F
+from huggingface_hub import snapshot_download
 from PIL import Image
-from transformers import CLIPModel, CLIPProcessor
+from transformers import CLIPConfig, CLIPModel, CLIPProcessor
 
 from visual_asset_intelligence.preprocessing.image import load_rgb_image
 
 DEFAULT_CLIP_MODEL = "openai/clip-vit-base-patch32"
+CLIP_CONFIG_REVISION = "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"
+CLIP_WEIGHTS_REVISION = "c237dc49a33fc61debc9276459120b7eac67e7ef"
 
 
 class CLIPEmbedder:
@@ -24,15 +28,49 @@ class CLIPEmbedder:
         self.model_name = model_name
         self.device = torch.device(device)
 
-        # self.processor = CLIPProcessor.from_pretrained(model_name)
-        self.processor = CLIPProcessor.from_pretrained(
-            model_name,
-            use_fast=False,
-        )
-        self.model = CLIPModel.from_pretrained(
-            model_name,
-            use_safetensors=True,
-        )
+        offline = os.getenv("HF_HUB_OFFLINE") == "1"
+
+        if offline and model_name == DEFAULT_CLIP_MODEL:
+            config_snapshot = snapshot_download(
+                repo_id=model_name,
+                revision=CLIP_CONFIG_REVISION,
+                local_files_only=True,
+            )
+
+            weights_snapshot = snapshot_download(
+                repo_id=model_name,
+                revision=CLIP_WEIGHTS_REVISION,
+                local_files_only=True,
+            )
+
+            self.processor = CLIPProcessor.from_pretrained(
+                config_snapshot,
+                use_fast=False,
+                local_files_only=True,
+            )
+
+            config = CLIPConfig.from_pretrained(
+                config_snapshot,
+                local_files_only=True,
+            )
+
+            self.model = CLIPModel.from_pretrained(
+                weights_snapshot,
+                config=config,
+                use_safetensors=True,
+                local_files_only=True,
+            )
+
+        else:
+            self.processor = CLIPProcessor.from_pretrained(
+                model_name,
+                use_fast=False,
+            )
+
+            self.model = CLIPModel.from_pretrained(
+                model_name,
+                use_safetensors=True,
+            )
 
         self.model.to(self.device)
         self.model.eval()

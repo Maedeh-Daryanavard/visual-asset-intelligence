@@ -1,6 +1,7 @@
 """Bounded, lazy dispatch with one active adapter and explicit provenance."""
 
 import json
+import re
 from threading import Lock
 from time import perf_counter
 
@@ -39,6 +40,16 @@ from visual_asset_intelligence.schemas.generation import (
     TextGenerationRequest,
     VisionGenerationRequest,
 )
+from visual_asset_intelligence.schemas.structured_generation import (
+    PayloadT,
+    StrictStructuredModel,
+    TypedGenerationResult,
+)
+
+_SINGLE_JSON_FENCE = re.compile(
+    r"\s*```(?:json)?[ \t]*\r?\n(.*?)\r?\n```[ \t]*\s*",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def _reject_constant(_value):
@@ -71,6 +82,17 @@ def _parse_object(text):
         raise InvalidProviderOutputError(
             "Provider did not return a valid JSON object."
         ) from exc
+
+
+def _parse_with_single_fence(text):
+    """Accept an exact object or one complete JSON fence; never repair text."""
+    try:
+        return _parse_object(text)
+    except InvalidProviderOutputError:
+        match = _SINGLE_JSON_FENCE.fullmatch(text)
+        if match is None:
+            raise
+        return _parse_object(match.group(1))
 
 
 class GenerationService:
@@ -152,15 +174,22 @@ class GenerationService:
         task: GenerationTask,
         request: TextGenerationRequest | VisionGenerationRequest,
         image: ImageInput | None = None,
+        *,
+        allow_single_json_fence: bool = False,
     ) -> GenerationResponse:
         if not self._lock.acquire(blocking=False):
             raise GenerationBusyError("Another generation request is running.")
         try:
-            return self._generate(task, request, image)
+            return self._generate(
+                task,
+                request,
+                image,
+                allow_single_json_fence=allow_single_json_fence,
+            )
         finally:
             self._lock.release()
 
-    def _generate(self, task, request, image):
+    def _generate(self, task, request, image, *, allow_single_json_fence=False):
         config, registration = self._selection(task)
         if config.provider == "disabled":
             raise GenerationDisabledError("Generation is disabled for this task.")
@@ -210,11 +239,26 @@ class GenerationService:
             raise ProviderExecutionError("Model inference failed.") from exc
 
         return self._validate_output(
-            raw, task, config, registration.kind, request, started
+            raw,
+            task,
+            config,
+            registration.kind,
+            request,
+            started,
+            allow_single_json_fence=allow_single_json_fence,
         )
 
     @staticmethod
-    def _validate_output(raw, task, config: ModelConfig, kind, request, started):
+    def _validate_output(
+        raw,
+        task,
+        config: ModelConfig,
+        kind,
+        request,
+        started,
+        *,
+        allow_single_json_fence=False,
+    ):
         try:
             output = ProviderOutput.model_validate(raw)
             if not output.text.strip():
@@ -224,10 +268,11 @@ class GenerationService:
                 raise GenerationLimitError(
                     "Provider exceeded the requested token limit."
                 )
+            parser = (
+                _parse_with_single_fence if allow_single_json_fence else _parse_object
+            )
             structured = (
-                _parse_object(output.text)
-                if request.options.output_format == "json"
-                else None
+                parser(output.text) if request.options.output_format == "json" else None
             )
             return GenerationResponse(
                 provenance=GenerationProvenance(
@@ -245,6 +290,50 @@ class GenerationService:
         if not isinstance(request, TextGenerationRequest):
             raise TypeError("Text generation requires a TextGenerationRequest.")
         return self._dispatch("text", request)
+
+    def generate_typed_text(
+        self,
+        request: TextGenerationRequest,
+        schema: type[PayloadT],
+        *,
+        allow_single_json_fence: bool = False,
+    ) -> TypedGenerationResult[PayloadT]:
+        """Validate an explicit caller-owned schema; never execute model output.
+
+        The schema is a trusted application class, not supplied by an LLM or
+        HTTP caller. JSON prompting is separate from semantic validation.
+        Strict JSON remains the default. Only an explicit typed call may
+        opt into one complete Markdown fence, preserving the original text.
+        """
+        if not isinstance(request, TextGenerationRequest):
+            raise TypeError("Typed text generation requires a TextGenerationRequest.")
+        if request.options.output_format != "json":
+            raise ValueError("Typed text generation requires JSON output mode.")
+        if not isinstance(schema, type) or not issubclass(
+            schema, StrictStructuredModel
+        ):
+            raise TypeError("Use a trusted StrictStructuredModel subclass.")
+        if schema.model_config.get("extra") != "forbid":
+            raise TypeError("Structured result schemas must forbid extra fields.")
+
+        response = self._dispatch(
+            "text", request, allow_single_json_fence=allow_single_json_fence
+        )
+        try:
+            payload = schema.model_validate(response.structured, strict=True)
+        except ValidationError as exc:
+            raise InvalidProviderOutputError(
+                "Generated JSON does not match the required result schema."
+            ) from exc
+        return TypedGenerationResult(
+            payload=payload,
+            response=response,
+            envelope=(
+                "single_json_fence"
+                if _SINGLE_JSON_FENCE.fullmatch(response.text)
+                else "strict_object"
+            ),
+        )
 
     def generate_vision(
         self, request: VisionGenerationRequest, image: ImageInput

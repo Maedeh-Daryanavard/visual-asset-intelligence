@@ -9,6 +9,8 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from visual_asset_intelligence.agent.assistant_runtime import create_assistant_service
+from visual_asset_intelligence.api.assistant import router as assistant_router
 from visual_asset_intelligence.api.generation import router as generation_router
 from visual_asset_intelligence.api.visual_metadata import (
     router as visual_metadata_router,
@@ -26,6 +28,7 @@ async def lifespan(app: FastAPI):
     app.state.clip_store = None
     app.state.vector_store_manager = None
     app.state.recommendation_engine = None
+    app.state.assistant_service = None
 
     manager = None
 
@@ -89,9 +92,14 @@ async def lifespan(app: FastAPI):
 
                 logger.info("Shared recommendation engine initialized.")
 
+        app.state.assistant_service = create_assistant_service(manager)
         yield
 
     finally:
+        if app.state.assistant_service is not None:
+            app.state.assistant_service.close()
+
+        app.state.assistant_service = None
         app.state.recommendation_engine = None
 
         if manager is not None:
@@ -112,6 +120,7 @@ app = FastAPI(
 )
 
 app.include_router(generation_router)
+app.include_router(assistant_router)
 app.include_router(visual_metadata_router)
 
 

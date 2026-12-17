@@ -187,6 +187,7 @@ jobs:
           python -m pytest \
             tests/test_embeddings.py \
             tests/test_clip_embeddings.py \
+            tests/test_clip_offline_loading.py \
             tests/test_clip_runtime.py \
             tests/test_embedding_cache.py \
             tests/test_incremental_embeddings.py \
