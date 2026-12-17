@@ -1,206 +1,134 @@
-import os
-import time
+"""Inspect stored predictions and analyze new images without registering them."""
 
-import requests
+from hashlib import sha256
+from time import perf_counter
+
 import streamlit as st
 
-API_URL = os.getenv(
-    "VAI_API_URL",
-    "http://127.0.0.1:8000",
-).rstrip("/")
+from frontend.api_client import ApiError
+from frontend.recommendation_payloads import validate_asset_id
+from frontend.search_payloads import prepare_image
+from frontend.ui import get_client, init_page, number, show_thumbnail
 
-MAX_UPLOAD_BYTES = 25 * 1024 * 1024
-
-st.set_page_config(
-    page_title="Aesthetic Intelligence",
-    page_icon="🎨",
-    layout="wide",
+init_page(
+    "Aesthetic Intelligence",
+    "Scene-aware aesthetic quality and eleven attribute predictions.",
+    "🎨",
 )
+client = get_client()
 
-st.title("Aesthetic Intelligence")
+try:
+    info = client.get("/aesthetics/model-info")
+    status = (
+        "Ready for inference"
+        if info["enabled"] and info["checkpoints_available"]
+        else "Inference unavailable"
+    )
+    with st.sidebar:
+        st.subheader("Model")
+        st.write(info["model_name"])
+        st.caption(f"{info['backbone']} · {info['device']} · {status}")
+except ApiError as exc:
+    st.sidebar.warning(str(exc))
 
-st.write(
-    "Scene-aware image aesthetic quality assessment using a pretrained research model."
+try:
+    stats = client.get("/aesthetics/stats")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Registered assets", number(stats.get("total_assets")))
+    c2.metric("Analyzed assets", number(stats.get("predicted_assets")))
+    c3.metric("Coverage", number(stats.get("coverage_percent"), "%", 1))
+except ApiError as exc:
+    st.warning(str(exc))
+
+pending = st.session_state.pop("pending_aesthetic_asset", None)
+if pending:
+    st.session_state["aesthetic_mode"] = "Stored prediction"
+    st.session_state["aesthetic_asset"] = pending
+
+mode = st.radio(
+    "Analysis source",
+    ("Stored prediction", "Upload image"),
+    horizontal=True,
+    key="aesthetic_mode",
 )
+identity = None
+content = None
+file = None
+asset_id = None
+preview = None
 
-
-def get_api_data(endpoint):
-    try:
-        response = requests.get(
-            f"{API_URL}{endpoint}",
-            timeout=10,
-        )
-        response.raise_for_status()
-        return response.json()
-
-    except requests.RequestException:
-        return None
-
-
-with st.sidebar:
-    st.header("Model Information")
-
-    info = get_api_data("/aesthetics/model-info")
-
-    if info is not None:
-        st.write("**Model:**", info["model_name"])
-        st.write("**Backbone:**", info["backbone"])
-        st.write("**Device:**", info["device"])
-        st.write("**Threads:**", info["threads"])
-
-        if not info["enabled"]:
-            st.warning("IAQA service is disabled.")
-
-        elif not info["checkpoints_available"]:
-            st.warning("Model checkpoints are unavailable.")
-
-        elif info["model_loaded"]:
-            st.success("Model loaded")
-
-        else:
-            st.info("Model will load on the first request.")
-
-    else:
-        st.warning("Aesthetic API is unavailable.")
-
-    st.divider()
-
-    stats = get_api_data("/aesthetics/stats")
-
-    if stats is not None:
-        st.metric(
-            "Registered assets",
-            stats["total_assets"],
-        )
-
-        st.metric(
-            "Analyzed assets",
-            stats["predicted_assets"],
-        )
-
-        st.metric(
-            "Prediction coverage",
-            f"{stats['coverage_percent']:.1f}%",
-        )
-
-
-uploaded_file = st.file_uploader(
-    "Upload an image for aesthetic analysis",
-    type=["jpg", "jpeg", "png", "webp", "bmp"],
-)
-
-if uploaded_file is not None:
-    if uploaded_file.size > MAX_UPLOAD_BYTES:
-        st.error("Image exceeds the 25 MiB upload limit.")
-        st.stop()
-
-    image_bytes = uploaded_file.getvalue()
-
-    col_image, col_result = st.columns(2)
-
-    with col_image:
-        st.image(
-            image_bytes,
-            caption=uploaded_file.name,
-            use_container_width=True,
-        )
-
-    if st.button(
-        "Analyze image",
-        type="primary",
-        use_container_width=True,
-    ):
-        st.session_state.pop("iaqa_result", None)
-
-        with st.spinner("Running scene-aware inference..."):
-            try:
-                start = time.perf_counter()
-
-                response = requests.post(
-                    f"{API_URL}/aesthetics/predict",
-                    files={
-                        "file": (
-                            uploaded_file.name,
-                            image_bytes,
-                            uploaded_file.type or "application/octet-stream",
-                        )
-                    },
-                    timeout=180,
-                )
-
-                response.raise_for_status()
-
-                st.session_state["iaqa_result"] = {
-                    "prediction": response.json(),
-                    "image_bytes": image_bytes,
-                    "elapsed_seconds": (time.perf_counter() - start),
-                }
-
-            except requests.RequestException as exc:
-                st.error(f"Prediction failed: {exc}")
-
-    saved = st.session_state.get("iaqa_result")
-
-    if saved is not None and saved["image_bytes"] == image_bytes:
-        result = saved["prediction"]
-
-        with col_result:
-            st.metric(
-                "Overall aesthetic score",
-                f"{result['overall_score']:.4f}",
-            )
-
-            st.metric(
-                "Predicted scene",
-                result["scene"]["label"].title(),
-            )
-
-            confidence = result["scene"]["confidence"]
-
-            if confidence is not None:
-                st.metric(
-                    "Scene confidence",
-                    f"{confidence:.1%}",
-                )
-
-            st.metric(
-                "Model inference time",
-                f"{result['inference_time_ms']:.1f} ms",
-            )
-
-            st.caption(f"API round-trip time: {saved['elapsed_seconds']:.2f} seconds")
-
-        st.divider()
-
-        st.subheader("Aesthetic Attribute Analysis")
-
-        st.bar_chart(
-            result["attributes"],
-            x="name",
-            y="score",
-            horizontal=True,
-        )
-
-        st.caption(
-            "Repetition and Symmetry use a [0, 1] scale. "
-            "Other attributes use a [-1, 1] scale."
-        )
-
-        st.subheader("Detailed Attribute Scores")
-
-        st.dataframe(
-            result["attributes"],
-            use_container_width=True,
-            hide_index=True,
-        )
-
-        with st.expander("Raw prediction response"):
-            st.json(result)
-
-        st.caption(
-            "Predictions represent learned aesthetic "
-            "judgments, not objective measures of beauty."
-        )
-
+if mode == "Stored prediction":
+    raw_id = st.text_input("Asset ID", max_chars=64, key="aesthetic_asset")
+    st.caption("Choose an asset in Asset Explorer or paste its ID.")
+    if raw_id:
+        try:
+            asset_id = validate_asset_id(raw_id)
+            identity = ("stored", asset_id, client.base_url)
+            show_thumbnail(client, asset_id)
+        except ValueError as exc:
+            st.warning(str(exc))
+    st.caption("Reads the latest stored result without modifying the dataset.")
 else:
-    st.info("Upload an image to begin aesthetic analysis.")
+    file = st.file_uploader(
+        "Upload an image", type=["jpg", "jpeg", "png", "webp", "bmp"]
+    )
+    if file is not None:
+        content = file.getvalue()
+        try:
+            preview = prepare_image(file.name, content)
+            identity = ("upload", sha256(content).hexdigest(), client.base_url)
+            st.image(preview, caption=file.name, width=350)
+        except ValueError as exc:
+            st.warning(str(exc))
+    st.caption("Uploaded images are analyzed without registering them.")
+
+label = "Load prediction" if mode == "Stored prediction" else "Analyze image"
+if st.button(label, type="primary", disabled=identity is None):
+    st.session_state.pop("dashboard_aesthetic_result", None)
+    try:
+        started = perf_counter()
+        with st.spinner("Loading aesthetic prediction..."):
+            if mode == "Stored prediction":
+                prediction = client.get(f"/aesthetics/results/{asset_id}")
+            else:
+                prediction = client.upload(
+                    "/aesthetics/predict", file.name, content, file.type
+                )
+        st.session_state["dashboard_aesthetic_result"] = {
+            "identity": identity,
+            "prediction": prediction,
+            "elapsed": perf_counter() - started,
+        }
+    except ApiError as exc:
+        st.error(str(exc))
+
+saved = st.session_state.get("dashboard_aesthetic_result")
+if saved and saved["identity"] == identity:
+    result = saved["prediction"]
+    st.divider()
+    cols = st.columns(4)
+    cols[0].metric(
+        "Overall aesthetic score", number(result["overall_score"], precision=4)
+    )
+    cols[1].metric("Predicted scene", result["scene"]["label"].title())
+    confidence = result["scene"].get("confidence")
+    cols[2].metric(
+        "Scene confidence",
+        number(confidence * 100 if confidence is not None else None, "%", 1),
+    )
+    cols[3].metric(
+        "Model inference time", number(result["inference_time_ms"], " ms", 1)
+    )
+    st.caption(f"API round-trip: {saved['elapsed'] * 1000:.1f} ms")
+    st.subheader("Attribute analysis")
+    st.bar_chart(result["attributes"], x="name", y="score", horizontal=True)
+    st.dataframe(result["attributes"], hide_index=True)
+    st.caption(
+        "Repetition and Symmetry: [0, 1]. Other attributes: [-1, 1]. "
+        "The predictions reflect learned judgments rather than objective beauty."
+    )
+    with st.expander("Model provenance"):
+        st.text(result["model_name"])
+        st.code(result["model_version"])
+        st.caption(result["predicted_at"])
+        st.json(result)

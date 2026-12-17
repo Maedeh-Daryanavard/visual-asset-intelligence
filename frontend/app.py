@@ -1,216 +1,96 @@
-"""Interactive dashboard for visual asset retrieval."""
+"""Home page of the Visual Asset Intelligence dashboard."""
 
-import os
-import time
-from io import BytesIO
-
-import requests
 import streamlit as st
-from PIL import Image, UnidentifiedImageError
 
-API_URL = os.getenv(
-    "VAI_API_URL",
-    "http://127.0.0.1:8000",
-).rstrip("/")
+from frontend.api_client import ApiError
+from frontend.ui import get_client, init_page, number
 
-st.set_page_config(
-    page_title="Visual Asset Intelligence",
-    page_icon="🔍",
-    layout="wide",
+init_page(
+    "Visual Asset Intelligence",
+    "Explore, retrieve and evaluate visual assets with context-aware AI.",
+    "🖼️",
 )
+client = get_client()
 
-st.title("Visual Asset Intelligence")
+st.subheader("Library overview")
+st.button("Refresh status")
 
-st.caption("AI-powered visual similarity search using DINOv2 and Qdrant.")
-
-with st.sidebar:
-    st.header("Search Settings")
-
-    top_k = st.slider(
-        "Number of results",
-        min_value=1,
-        max_value=20,
-        value=5,
+try:
+    client.get("/health")
+except ApiError as exc:
+    st.error(str(exc))
+    st.code(
+        "python -m uvicorn visual_asset_intelligence.main:app "
+        "--host 127.0.0.1 --port 8000",
+        language="powershell",
     )
+else:
+    st.success("Backend connected")
 
-    use_threshold = st.checkbox("Enable similarity threshold")
-
-    threshold = st.slider(
-        "Minimum cosine similarity",
-        min_value=-1.0,
-        max_value=1.0,
-        value=0.5,
-        step=0.05,
-        disabled=not use_threshold,
-    )
-
-    st.divider()
-
-    st.subheader("System Status")
-
-    try:
-        response = requests.get(
-            f"{API_URL}/retrieval/stats",
-            timeout=5,
-        )
-
-        response.raise_for_status()
-
-        stats = response.json()
-
-        st.success("Backend connected")
-
-        st.metric(
-            "Indexed assets",
-            stats["indexed_assets"],
-        )
-
-        st.metric(
-            "Embedding dimension",
-            stats["embedding_dim"],
-        )
-
-    except requests.RequestException:
-        st.error("Backend unavailable")
-
-st.subheader("Upload a Query Image")
-
-uploaded_file = st.file_uploader(
-    "Select an image",
-    type=["jpg", "jpeg", "png", "webp", "bmp"],
-)
-
-if uploaded_file is not None:
-    content = uploaded_file.getvalue()
-
-    if len(content) > 25 * 1024 * 1024:
-        st.error("Image exceeds the 25 MiB limit.")
-        st.stop()
-
-    try:
-        with Image.open(BytesIO(content)) as image:
-            if image.width * image.height > 25_000_000:
-                st.error("Image dimensions are too large.")
-                st.stop()
-
-            preview = image.convert("RGB")
-            preview.thumbnail((500, 500))
-
-    except (UnidentifiedImageError, OSError):
-        st.error("Invalid image.")
-        st.stop()
-
-    st.image(
-        preview,
-        caption="Query image",
-        width=350,
-    )
-
-    if st.button(
-        "Find Similar Images",
-        type="primary",
-    ):
-        form_data = {
-            "top_k": top_k,
-        }
-
-        if use_threshold:
-            form_data["score_threshold"] = threshold
-
-        files = {
-            "file": (
-                uploaded_file.name,
-                content,
-                uploaded_file.type,
-            )
-        }
-
-        start = time.perf_counter()
-
+    def load_stats(path):
         try:
-            with st.spinner("Searching visual assets..."):
-                response = requests.post(
-                    f"{API_URL}/retrieval/search-by-image",
-                    files=files,
-                    data=form_data,
-                    timeout=180,
-                )
+            return client.get(path), None
+        except ApiError as exc:
+            return {}, str(exc)
 
-                response.raise_for_status()
+    visual, visual_error = load_stats("/retrieval/stats")
+    semantic, semantic_error = load_stats("/retrieval/semantic-stats")
+    aesthetics, aesthetic_error = load_stats("/aesthetics/stats")
+    _, recommendation_error = load_stats("/recommendation/stats")
 
-            elapsed = time.perf_counter() - start
+    cols = st.columns(4)
+    cols[0].metric("Registered assets", number(aesthetics.get("total_assets")))
+    cols[1].metric("DINOv2 vectors", number(visual.get("indexed_assets")))
+    cols[2].metric("CLIP vectors", number(semantic.get("indexed_assets")))
+    cols[3].metric(
+        "Aesthetic coverage",
+        number(aesthetics.get("coverage_percent"), "%", 1),
+    )
+    st.caption("Live counts from the connected services, not benchmark dataset sizes.")
 
-            st.session_state["search_result"] = {
-                "data": response.json(),
-                "elapsed": elapsed,
-                "query": content,
-            }
-
-        except requests.RequestException as exc:
-            st.session_state.pop("search_result", None)
-            st.error(f"Search failed: {exc}")
-
-    saved = st.session_state.get("search_result")
-
-    if saved and saved["query"] == content:
-        data = saved["data"]
-
-        st.divider()
-
-        st.subheader("Similar Images")
-
-        col1, col2 = st.columns(2)
-
-        col1.metric(
-            "Retrieved assets",
-            data["count"],
+    with st.expander("Service status", expanded=True):
+        services = (
+            ("Visual retrieval", visual_error, "DINOv2"),
+            ("Semantic retrieval", semantic_error, "CLIP"),
+            ("Aesthetic intelligence", aesthetic_error, "Scene-aware IAQA"),
+            ("Recommendation", recommendation_error, "Ranking engine"),
         )
+        for name, error, description in services:
+            left, right = st.columns([1, 2])
+            left.write(name)
+            if error:
+                right.warning(error)
+            else:
+                right.write(f"{description} · stats available")
 
-        col2.metric(
-            "Search response time",
-            f"{saved['elapsed']:.2f} s",
-        )
+st.subheader("Workspace")
+columns = st.columns(3)
+with columns[0], st.container(border=True):
+    st.markdown("**Asset explorer**")
+    st.write("Browse the registered library and inspect image metadata.")
+    st.page_link("pages/0_Asset_Explorer.py", label="Browse assets")
+with columns[1], st.container(border=True):
+    st.markdown("**Intelligent search**")
+    st.write("Retrieve images using visual similarity, text, or both.")
+    st.page_link("pages/1_Intelligent_Search.py", label="Search images")
+with columns[2], st.container(border=True):
+    st.markdown("**Aesthetic intelligence**")
+    st.write("Analyze aesthetic quality, attributes and scene context.")
+    st.page_link("pages/2_Aesthetic_Intelligence.py", label="Analyze image")
 
-        results = data["results"]
-
-        if not results:
-            st.info("No matching images found.")
-
-        for start in range(0, len(results), 3):
-            columns = st.columns(3)
-
-            for column, result in zip(
-                columns,
-                results[start : start + 3],
-                strict=False,
-            ):
-                with column:
-                    try:
-                        thumbnail = requests.get(
-                            f"{API_URL}/retrieval/thumbnail/{result['asset_id']}",
-                            timeout=10,
-                        )
-
-                        thumbnail.raise_for_status()
-
-                        st.image(
-                            thumbnail.content,
-                            use_container_width=True,
-                        )
-
-                    except requests.RequestException:
-                        st.warning("Preview unavailable")
-
-                    st.caption(result["filename"])
-
-                    st.metric(
-                        "Cosine similarity",
-                        f"{result['score']:.4f}",
-                    )
-
-                    with st.expander("Asset details"):
-                        st.json(result)
+columns = st.columns(3)
+with columns[0], st.container(border=True):
+    st.markdown("**Explainable recommendations**")
+    st.write("Rank images by relevance, aesthetics, context and preferences.")
+    st.page_link("pages/3_Recommendations.py", label="Get recommendations")
+with columns[1], st.container(border=True):
+    st.markdown("**Preference profiles**")
+    st.write("Create and manage explicit aesthetic preferences.")
+    st.page_link("pages/4_Preference_Profiles.py", label="Manage profiles")
+with columns[2], st.container(border=True):
+    st.markdown("**Evaluation analytics**")
+    st.write("Explore the published comparative benchmark and limitations.")
+    st.page_link("pages/5_Evaluation_Analytics.py", label="View evaluation")
 
 st.divider()
-
-st.caption("Visual Asset Intelligence | DINOv2 · FastAPI · Qdrant · Streamlit")
+st.caption("DINOv2 · CLIP · Scene-aware IAQA · PostgreSQL · Qdrant · FastAPI")
