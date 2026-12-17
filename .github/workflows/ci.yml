@@ -374,7 +374,8 @@ jobs:
             tests/test_hybrid_integration.py \
             tests/test_aesthetic_batch_database.py \
             tests/test_recommendation_stats_database.py \
-            tests/test_preference_database.py
+            tests/test_preference_database.py \
+            tests/test_visual_metadata_database.py
 
   iaqa-tests:
     name: Aesthetic Intelligence Tests

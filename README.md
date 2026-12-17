@@ -6,7 +6,7 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation supports offline mock validation. Real VLM and LLM adapters are pending.
+**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation and local VLM metadata pipeline are implemented and locally validated. Real LLM inference, tool routing, SQL reasoning and RAG remain pending.
 
 ## Interactive intelligence dashboard
 
@@ -38,6 +38,7 @@ See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and us
 | Context-aware recommendation | Retrieval, aesthetic quality and scene compatibility, configurable weights and missing-prediction policies |
 | Evaluation | Dataset manifests, isolated 872-image evaluation, paired method comparisons, synthetic profile effects, exploratory robustness intervals and warm latency benchmarks |
 | Personalized recommendation | Inline and persistent preference profiles, attribute targets and importance, weighted preference matching, attribute-level explanations |
+| Local VLM metadata | Pinned CPU SmolVLM-256M/500M adapters, experimental captions, objects and scene observations, versioned PostgreSQL persistence, resumable extraction and a read-only evidence API |
 | Data management | Qdrant vector collections, PostgreSQL metadata and prediction history, SQLAlchemy repositories, Alembic migrations |
 | Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles and evaluation |
 | Engineering | Pytest, Ruff, GitHub Actions, Dependabot, Docker builds and container smoke tests |
@@ -68,9 +69,32 @@ flowchart TD
     E --> N[Read-only asset metadata and preference API]
     N --> M
     O[Published evaluation summary] --> M
+    B --> V[Local SmolVLM metadata extraction]
+    V --> W[Versioned generated observations]
+    W --> E
+    E --> X[Read-only visual metadata API]
 ```
 
 Uploaded-image queries are supported by visual and hybrid retrieval. Recommendation currently accepts text, indexed-image, and combined indexed-image/text queries. Recommendation uses stored aesthetic predictions rather than running the aesthetic model for every request.
+
+## Local vision-language metadata (Phase 3)
+
+The provider foundation supports deterministic offline mocks and real local vision inference with pinned SmolVLM-256M and SmolVLM-500M checkpoints. Generation is disabled by default; batch metadata extraction is explicitly invoked and does not require cloud inference. Generated observations are versioned separately from specialist aesthetic and scene-model predictions.
+
+On the same ten CADB-matched validation images (CPU, four threads), the exploratory comparison produced:
+
+| Measurement | 256M | 500M |
+|---|---:|---:|
+| Exact scene reference matches | 1/10 | 6/10 |
+| Accepted object-response formats | 0/10 | 8/10 |
+| Mean warm caption latency | 2334.7 ms | 5290.3 ms |
+| Captions reaching the 64-token budget | 0/10 | 3/10 |
+
+The 500M model was selected for the local extraction workflow, with sampled peak process RSS of approximately 3167 MiB in that validation run. Its separate ten-image persistence pilot matched only three scene references; object format acceptance is not object accuracy. Neither sample establishes model-wide quality or caption correctness.
+
+Incremental extraction skips existing version identities without loading model weights, supports dry-run planning and commits new records individually. The isolated 872-image evaluation catalog contained 15 generated metadata records after the engineering pilot (857 remaining; 48.46 seconds for five new assets including initialization and persistence). The read-only FastAPI endpoints expose stored evidence and provenance without inference or writes. All pilot observations remain unreviewed; there is no automated factual verification or review UI. Applying Alembic migrations is required before using the metadata API with a database that has not yet been upgraded.
+
+See [Visual Metadata](docs/visual_metadata.md), [Quality Controls](docs/vlm_quality_controls.md), [Persistence](docs/visual_metadata_persistence.md), [Incremental Extraction](docs/incremental_visual_metadata.md) and [Read API](docs/visual_metadata_api.md).
 
 ## Recommendation methodology
 
@@ -441,6 +465,9 @@ Replace `PROFILE_UUID` with the actual stored profile ID. The profile endpoints 
 | GET | `/recommendation/stats` | Recommendation coverage and statistics |
 | GET | `/recommendation/config` | Supported ranking configuration |
 | GET | `/generation/config` | Generation provider registration status (no inference) |
+| GET | `/visual-metadata` | Paginated generated visual observations |
+| GET | `/visual-metadata/assets/{asset_id}` | Generated observations for an existing asset |
+| GET | `/visual-metadata/records/{prediction_id}` | Stored observation evidence and bounded provenance |
 | POST | `/profiles` | Create preference profile |
 | GET | `/profiles` | List profiles with pagination |
 | GET | `/profiles/{profile_id}` | Retrieve profile |
@@ -519,6 +546,12 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Evaluation Results](docs/evaluation/results.md) | Published aggregate results and plots |
 | [Dashboard](docs/dashboard.md) | Interactive workspace, configuration and limitations |
 | [Generation Architecture](docs/generation_architecture.md) | Provider contracts, resource limits and offline mock validation |
+| [Local SmolVLM CPU Pilot](docs/smolvlm_cpu_pilot.md) | Pinned local inference and resource measurements |
+| [Visual Metadata](docs/visual_metadata.md) | Caption and structured observation extraction |
+| [VLM Quality Controls](docs/vlm_quality_controls.md) | Controlled validation comparison and limitations |
+| [Visual Metadata Persistence](docs/visual_metadata_persistence.md) | Version identity, provenance and idempotent imports |
+| [Incremental Visual Metadata](docs/incremental_visual_metadata.md) | Coverage-aware planning and resumable extraction |
+| [Visual Metadata API](docs/visual_metadata_api.md) | Read-only access to generated evidence |
 
 ## Development roadmap
 
@@ -527,7 +560,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | 0 | Software engineering foundation | Completed |
 | 1 | Visual retrieval MVP | Completed - v0.1.0 |
 | 2 | Multimodal intelligence and recommendation | Completed - v0.2.0 |
-| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | In progress - provider foundation |
+| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | In progress - provider foundation and local VLM metadata implemented |
 | 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Planned |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
 | 6 | Full containerized deployment and Microsoft Azure integration | Planned |
@@ -554,6 +587,15 @@ The base container smoke test does not constitute a full deployment of the optio
 
 Phase 2 functional components and evaluation workflows are implemented and released in v0.2.0.
 
+### Phase 3 checklist
+
+- [x] Provider-neutral multimodal generation architecture
+- [x] CPU-first local VLM adapter and exploratory model comparison
+- [x] Versioned visual metadata persistence, incremental extraction and read API
+- [ ] Real local LLM adapter and controlled tool routing
+- [ ] Read-only SQL reasoning and document RAG
+- [ ] Grounded assistant integration and comprehensive generation evaluation
+
 ## Current limitations
 
 - The comprehensive evaluation uses 872 content-safe AADB images, 834 scene references and 80 benchmark queries. Scene-level relevance proxies and six synthetic profiles do not establish human preference satisfaction; broader datasets and human-annotated evaluation remain necessary.
@@ -563,6 +605,7 @@ Phase 2 functional components and evaluation workflows are implemented and relea
 - Research checkpoints and datasets are not bundled.
 - Uploaded-image recommendation, profile authentication, and ownership enforcement are not implemented. Run the API and dashboard in a trusted local environment; do not expose them publicly without access control.
 - Removing source images does not automatically remove their database metadata or embeddings. Keep PostgreSQL, Qdrant and source files consistent. Dashboard analytics show the published benchmark, not live quality measurements.
+- Generated VLM observations are unreviewed, can be incorrect or truncated, and cover only the local engineering pilot. They do not replace dedicated scene and aesthetic predictions; no human-annotated caption/object accuracy assessment is established.
 - Advanced XAI, LLM/RAG reasoning, adaptive ANN–SNN serving, and cloud deployment remain planned capabilities.
 
 ## Author

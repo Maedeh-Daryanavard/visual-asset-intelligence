@@ -22,13 +22,13 @@ from visual_asset_intelligence.generation.errors import (
     ProviderUnavailableError,
 )
 from visual_asset_intelligence.generation.image_input import ImageInput
-from visual_asset_intelligence.generation.mock import default_registry
 from visual_asset_intelligence.generation.providers import (
     BaseProvider,
     ProviderRegistry,
     TextProvider,
     VisionProvider,
 )
+from visual_asset_intelligence.generation.registry import default_registry
 from visual_asset_intelligence.schemas.generation import (
     GenerationConfigResponse,
     GenerationProvenance,

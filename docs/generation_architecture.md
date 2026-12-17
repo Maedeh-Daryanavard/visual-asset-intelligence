@@ -1,9 +1,13 @@
 # Phase 3: Multimodal generation architecture
 
-**Scope:** Issue #68 — provider-neutral foundation. This stage implements
-contracts, configuration, lazy dispatch, offline mock adapters and a read-only
-configuration endpoint. It does not yet implement actual VLM captioning,
-LLM inference, tool calling, SQL generation or retrieval-augmented generation.
+**Scope:** Issue #68 established provider-neutral contracts, configuration, lazy
+dispatch, mock adapters and a read-only configuration endpoint. The subsequent
+[CPU VLM pilot](smolvlm_cpu_pilot.md) validated real local caption generation.
+[Visual metadata extraction](visual_metadata.md) adds an offline CLI and structured
+observations. [Versioned persistence](visual_metadata_persistence.md),
+[incremental extraction](incremental_visual_metadata.md) and the
+[read-only API](visual_metadata_api.md) are implemented. LLM inference,
+tool calling, SQL reasoning and RAG remain pending.
 
 ## Design
 
@@ -17,7 +21,8 @@ flowchart TD
     E --> G["Mock text adapter"]
     F --> H["Mock vision adapter"]
     E -.-> I["Future local / cloud LLM adapters"]
-    F -.-> J["Future local / cloud VLM adapters"]
+    F --> J["Local SmolVLM adapter (cached snapshot)"]
+    F -.-> L["Future cloud VLM adapters"]
     B --> K["Validated response and provenance"]
 ```
 
@@ -34,6 +39,9 @@ model predictions and generated descriptions.
 | `generation/providers.py` | Explicit adapter interfaces and registry |
 | `generation/image_input.py` | Validate decoded single-frame image bytes |
 | `generation/mock.py` | Deterministic synthetic adapters for offline tests |
+| `generation/registry.py` | Default registry including lazy local SmolVLM |
+| `generation/smolvlm.py` | CPU-first vision-language adapter |
+| `generation/visual_metadata.py` | Evidence-bound structured observations |
 | `generation/service.py` | Lazy dispatch, resource and output validation |
 | `generation/errors.py` | Domain errors with safe public messages |
 | `api/generation.py` | Read-only registration status |
@@ -62,8 +70,17 @@ Set these process environment variables before constructing the service.
 
 Generation settings read only the listed process environment variables.
 They do not require PostgreSQL settings, read the database .env file, or
-load model SDKs. No new dependency or database migration is required.
-No local or cloud model is registered at this stage.
+load model SDKs. The provider foundation itself does not require database migrations.
+The optional visual metadata persistence workflow requires migration
+`5be621ca20ad` on its target database.
+Local SmolVLM is registered for vision; it is disabled by default.
+Set `VAI_VLM_PROVIDER=smolvlm` and
+`VAI_VLM_MODEL=HuggingFaceTB/SmolVLM-256M-Instruct` to select it.
+Both 256M and 500M are supported via their pinned cached snapshots. The
+500M variant was selected for the metadata batch workflow after an exploratory
+validation comparison; providers remain disabled by default.
+The application registry resolves only pinned cached checkpoints.
+Downloading requires explicit opt-in via the pilot command. No cloud model is registered.
 
 ## Offline validation
 
@@ -104,7 +121,8 @@ initialize adapters or expose inference, raw inputs or credentials.
   bounded to 25 MiB and 25 million pixels. No remote URL or filesystem
   path is accepted by the image contract.
 - JSON output must be an object with unique keys and finite numbers.
-  Task-specific metadata validation will be added later.
+  Visual metadata extraction assembles a validated schema from separate
+  plain-text vision prompts and retains the original responses.
 - Reported output token counts are checked; unknown counts are null.
   Timings cover dispatch and inference, including lazy initialization
   where applicable.
@@ -113,7 +131,7 @@ initialize adapters or expose inference, raw inputs or credentials.
   resource management must be implemented and tested in subsequent work.
 - Cloud opt-in does not itself authorize disclosure of private assets.
   Credential handling, consent and data transmission controls belong to
-  the future cloud integration. No network-capable adapter ships here.
+  the future cloud integration. No network-capable inference adapter ships here.
 - Generation responses are data, not executable commands. Future tool
   execution and SQL access require separate allowlists and authorization.
 - Mock results are labeled by provenance and must never be treated as
@@ -121,16 +139,16 @@ initialize adapters or expose inference, raw inputs or credentials.
 
 ## Next implementation stages
 
-1. Select and benchmark a CPU-feasible vision-language adapter on a small
-   image sample; validate structured metadata and record model provenance.
-2. Persist generated metadata separately from specialized IAQA predictions.
-3. Add a text adapter, controlled tool routing and read-only SQL reasoning.
-4. Implement document ingestion, retrieval, evidence-grounded answers,
+1. Add a real text adapter, controlled tool routing and read-only SQL reasoning.
+2. Implement document ingestion, retrieval, evidence-grounded answers,
    and assistant integration.
-5. Evaluate generation quality, grounding, latency and resource usage.
+3. Evaluate generation quality, grounding, latency and resource usage.
 
-The development machine has about 16 GB total RAM, approximately 4.8 GB
-available during the system inventory, and no CUDA device. Model selection
-and quantization must therefore be based on measured available memory and
-runtime compatibility. Do not download or load large models in this
-foundation stage.
+The local metadata implementation is complete at the pilot and API level;
+full catalog extraction and formal human evaluation of caption/object
+correctness are not complete. Generated records remain unreviewed.
+
+The development machine has about 16 GB total RAM and no CUDA device.
+The five-image local SmolVLM pilot completed successfully on CPU. Larger
+models should only be selected after measuring available memory and runtime
+compatibility.
