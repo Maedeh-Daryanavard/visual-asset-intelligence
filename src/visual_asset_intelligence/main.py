@@ -9,6 +9,8 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from visual_asset_intelligence.api.generation import router as generation_router
+
 APP_VERSION = version("visual-asset-intelligence")
 logger = logging.getLogger(__name__)
 
@@ -105,6 +107,8 @@ app = FastAPI(
     version=APP_VERSION,
     lifespan=lifespan,
 )
+
+app.include_router(generation_router)
 
 
 @app.get("/")
