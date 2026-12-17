@@ -20,10 +20,10 @@ See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and us
 ### Dashboard Overview
 ![Dashboard Overview](docs/images/dashboard-overview-v020.png)
 ### Intelligent Search
-![Dashboard Overview](docs/images/multimodal-search-v020.png.png)
+![Dashboard Overview](docs/images/multimodal-search-v020.png)
 ### Explainable Recommendations
-![Dashboard Overview](docs/images/personalized-recommendations-v020.png.png)
-![Dashboard Overview](docs/images/personalized-recommendations2-v020.png.png)
+![Dashboard Overview](docs/images/personalized-recommendations-v020.png)
+![Dashboard Overview](docs/images/personalized-recommendations2-v020.png)
 ### Evaluation Analytics
 ![Evaluation Analytics](docs/images/evaluation-analytics-v020.png)
 ## Implemented capabilities
