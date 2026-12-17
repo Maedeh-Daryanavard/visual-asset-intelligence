@@ -6,7 +6,7 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation and local VLM metadata pipeline are implemented and locally validated. Real LLM inference, tool routing, SQL reasoning and RAG remain pending.
+**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation and local VLM metadata pipeline are implemented and locally validated. Local LLM inference, typed generation and confirmation-based tool execution are implemented and locally validated. SQL reasoning, document RAG and the conversational dashboard remain pending.
 
 ## Interactive intelligence dashboard
 
@@ -39,6 +39,7 @@ See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and us
 | Evaluation | Dataset manifests, isolated 872-image evaluation, paired method comparisons, synthetic profile effects, exploratory robustness intervals and warm latency benchmarks |
 | Personalized recommendation | Inline and persistent preference profiles, attribute targets and importance, weighted preference matching, attribute-level explanations |
 | Local VLM metadata | Pinned CPU SmolVLM-256M/500M adapters, experimental captions, objects and scene observations, versioned PostgreSQL persistence, resumable extraction and a read-only evidence API |
+| Local LLM and assistant | Pinned CPU Qwen2.5-0.5B, strict typed JSON validation, guarded routing and confirmation-based execution of six read-only tools |
 | Data management | Qdrant vector collections, PostgreSQL metadata and prediction history, SQLAlchemy repositories, Alembic migrations |
 | Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles and evaluation |
 | Engineering | Pytest, Ruff, GitHub Actions, Dependabot, Docker builds and container smoke tests |
@@ -95,6 +96,27 @@ The 500M model was selected for the local extraction workflow, with sampled peak
 Incremental extraction skips existing version identities without loading model weights, supports dry-run planning and commits new records individually. The isolated 872-image evaluation catalog contained 15 generated metadata records after the engineering pilot (857 remaining; 48.46 seconds for five new assets including initialization and persistence). The read-only FastAPI endpoints expose stored evidence and provenance without inference or writes. All pilot observations remain unreviewed; there is no automated factual verification or review UI. Applying Alembic migrations is required before using the metadata API with a database that has not yet been upgraded.
 
 See [Visual Metadata](docs/visual_metadata.md), [Quality Controls](docs/vlm_quality_controls.md), [Persistence](docs/visual_metadata_persistence.md), [Incremental Extraction](docs/incremental_visual_metadata.md) and [Read API](docs/visual_metadata_api.md).
+
+## Local LLM and controlled assistant (Phase 3)
+
+The pinned Qwen2.5-0.5B-Instruct adapter supports CPU text inference and strict
+typed structured generation. An explicitly enabled local assistant previews
+one allowlisted read-only tool call, requires confirmation, and returns bounded
+evidence from the existing retrieval and database services. It does not expose
+arbitrary executable commands or SQL and does not synthesize free-form answers.
+
+Small CPU engineering checks reported 8/8 schema-valid structured outputs and
+7/8 exact reference matches. The guarded router matched 11/12 expected plans
+with real Qwen proposals (3/9 raw model proposals exact). All six live tools
+passed on the isolated 872-image evaluation catalog. HTTP validation passed
+for confirmation, cancellation and replay protection; the Qwen HTTP fallback
+attempt did not complete successfully and returned clarification without
+executing a tool. These results do not establish general model accuracy or
+production readiness.
+
+See [LLM and agent validation](docs/llm_agent_validation.md) and
+[Assistant API](docs/assistant_api.md). The assistant is disabled by default.
+Run it only in a trusted, single-user local environment.
 
 ## Recommendation methodology
 
@@ -468,6 +490,10 @@ Replace `PROFILE_UUID` with the actual stored profile ID. The profile endpoints 
 | GET | `/visual-metadata` | Paginated generated visual observations |
 | GET | `/visual-metadata/assets/{asset_id}` | Generated observations for an existing asset |
 | GET | `/visual-metadata/records/{prediction_id}` | Stored observation evidence and bounded provenance |
+| GET | `/assistant/config` | Local assistant status and limits |
+| POST | `/assistant/plan` | Preview a guarded tool call |
+| POST | `/assistant/execute` | Execute a confirmed server-stored plan once |
+| POST | `/assistant/cancel` | Cancel a pending confirmation |
 | POST | `/profiles` | Create preference profile |
 | GET | `/profiles` | List profiles with pagination |
 | GET | `/profiles/{profile_id}` | Retrieve profile |
@@ -552,6 +578,14 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Visual Metadata Persistence](docs/visual_metadata_persistence.md) | Version identity, provenance and idempotent imports |
 | [Incremental Visual Metadata](docs/incremental_visual_metadata.md) | Coverage-aware planning and resumable extraction |
 | [Visual Metadata API](docs/visual_metadata_api.md) | Read-only access to generated evidence |
+| [Local LLM Pilot](docs/local_llm_pilot.md) | Pinned Qwen CPU inference |
+| [LLM Output Diagnostics](docs/llm_output_diagnostics.md) | JSON format versus semantic correctness |
+| [Typed Structured Generation](docs/typed_structured_generation.md) | Strict schema validation |
+| [Agent Tool Registry](docs/agent_tool_registry.md) | Static tool allowlist and validated arguments |
+| [Agent Orchestration](docs/agent_orchestration.md) | Guarded planning and routing |
+| [Live Agent Tools](docs/agent_live_tools.md) | Bounded read-only evidence |
+| [Assistant API](docs/assistant_api.md) | Confirmation lifecycle and local runtime |
+| [LLM and Agent Validation](docs/llm_agent_validation.md) | Measured results, limitations and reproducibility |
 
 ## Development roadmap
 
@@ -560,7 +594,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | 0 | Software engineering foundation | Completed |
 | 1 | Visual retrieval MVP | Completed - v0.1.0 |
 | 2 | Multimodal intelligence and recommendation | Completed - v0.2.0 |
-| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | In progress - provider foundation and local VLM metadata implemented |
+| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | In progress - local VLM, LLM and controlled tool API implemented |
 | 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Planned |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
 | 6 | Full containerized deployment and Microsoft Azure integration | Planned |
@@ -592,7 +626,8 @@ Phase 2 functional components and evaluation workflows are implemented and relea
 - [x] Provider-neutral multimodal generation architecture
 - [x] CPU-first local VLM adapter and exploratory model comparison
 - [x] Versioned visual metadata persistence, incremental extraction and read API
-- [ ] Real local LLM adapter and controlled tool routing
+- [x] Real local LLM adapter and controlled tool routing
+- [x] Confirmation-based read-only assistant API
 - [ ] Read-only SQL reasoning and document RAG
 - [ ] Grounded assistant integration and comprehensive generation evaluation
 
@@ -606,7 +641,8 @@ Phase 2 functional components and evaluation workflows are implemented and relea
 - Uploaded-image recommendation, profile authentication, and ownership enforcement are not implemented. Run the API and dashboard in a trusted local environment; do not expose them publicly without access control.
 - Removing source images does not automatically remove their database metadata or embeddings. Keep PostgreSQL, Qdrant and source files consistent. Dashboard analytics show the published benchmark, not live quality measurements.
 - Generated VLM observations are unreviewed, can be incorrect or truncated, and cover only the local engineering pilot. They do not replace dedicated scene and aesthetic predictions; no human-annotated caption/object accuracy assessment is established.
-- Advanced XAI, LLM/RAG reasoning, adaptive ANN–SNN serving, and cloud deployment remain planned capabilities.
+- Small local LLMs can produce schema-valid but incorrect values or unsupported prose. Rules and clarification protect tool execution; they do not prove semantic correctness. The HTTP fallback was not validated for successful inference in the recorded run.
+- The assistant is local and single-user, not authenticated or suitable for public deployment. SQL/RAG reasoning, conversational answer synthesis, advanced XAI, adaptive ANN–SNN serving and cloud deployment remain planned capabilities.
 
 ## Author
 

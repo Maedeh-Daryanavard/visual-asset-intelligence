@@ -6,8 +6,9 @@ dispatch, mock adapters and a read-only configuration endpoint. The subsequent
 [Visual metadata extraction](visual_metadata.md) adds an offline CLI and structured
 observations. [Versioned persistence](visual_metadata_persistence.md),
 [incremental extraction](incremental_visual_metadata.md) and the
-[read-only API](visual_metadata_api.md) are implemented. LLM inference,
-tool calling, SQL reasoning and RAG remain pending.
+[read-only API](visual_metadata_api.md) are implemented. The pinned Qwen text
+adapter, typed generation and [controlled assistant](assistant_api.md) are now
+implemented; SQL reasoning and RAG remain pending.
 
 ## Design
 
@@ -20,7 +21,8 @@ flowchart TD
     D --> F["VisionProvider"]
     E --> G["Mock text adapter"]
     F --> H["Mock vision adapter"]
-    E -.-> I["Future local / cloud LLM adapters"]
+    E --> I["Local Qwen adapter (cached snapshot)"]
+    E -.-> M["Future cloud LLM adapters"]
     F --> J["Local SmolVLM adapter (cached snapshot)"]
     F -.-> L["Future cloud VLM adapters"]
     B --> K["Validated response and provenance"]
@@ -39,7 +41,8 @@ model predictions and generated descriptions.
 | `generation/providers.py` | Explicit adapter interfaces and registry |
 | `generation/image_input.py` | Validate decoded single-frame image bytes |
 | `generation/mock.py` | Deterministic synthetic adapters for offline tests |
-| `generation/registry.py` | Default registry including lazy local SmolVLM |
+| `generation/registry.py` | Default registry including lazy local SmolVLM and Qwen |
+| `generation/qwen.py` | CPU-first text adapter |
 | `generation/smolvlm.py` | CPU-first vision-language adapter |
 | `generation/visual_metadata.py` | Evidence-bound structured observations |
 | `generation/service.py` | Lazy dispatch, resource and output validation |
@@ -79,6 +82,9 @@ Set `VAI_VLM_PROVIDER=smolvlm` and
 Both 256M and 500M are supported via their pinned cached snapshots. The
 500M variant was selected for the metadata batch workflow after an exploratory
 validation comparison; providers remain disabled by default.
+Local Qwen is registered for text and disabled by default. Select it with
+`VAI_LLM_PROVIDER=qwen` and
+`VAI_LLM_MODEL=Qwen/Qwen2.5-0.5B-Instruct`.
 The application registry resolves only pinned cached checkpoints.
 Downloading requires explicit opt-in via the pilot command. No cloud model is registered.
 
@@ -132,17 +138,20 @@ initialize adapters or expose inference, raw inputs or credentials.
 - Cloud opt-in does not itself authorize disclosure of private assets.
   Credential handling, consent and data transmission controls belong to
   the future cloud integration. No network-capable inference adapter ships here.
-- Generation responses are data, not executable commands. Future tool
-  execution and SQL access require separate allowlists and authorization.
+- Generation responses are data, not executable commands. The assistant uses
+  a separate static tool registry and explicit confirmation. SQL access will
+  require its own read-only policy and validation.
 - Mock results are labeled by provenance and must never be treated as
   empirical VLM/LLM predictions.
 
 ## Next implementation stages
 
-1. Add a real text adapter, controlled tool routing and read-only SQL reasoning.
+1. Extend the controlled assistant with read-only database reasoning.
 2. Implement document ingestion, retrieval, evidence-grounded answers,
    and assistant integration.
-3. Evaluate generation quality, grounding, latency and resource usage.
+3. Integrate the conversational dashboard and evaluate grounding, latency and
+   resource usage. See [LLM and agent validation](llm_agent_validation.md) for
+   measured local results and remaining limitations.
 
 The local metadata implementation is complete at the pilot and API level;
 full catalog extraction and formal human evaluation of caption/object
