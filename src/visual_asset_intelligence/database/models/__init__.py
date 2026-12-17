@@ -13,6 +13,9 @@ from visual_asset_intelligence.database.models.preference import (
     AttributePreferenceRecord,
     UserProfileRecord,
 )
+from visual_asset_intelligence.database.models.visual_metadata import (
+    VisualMetadataRecord,
+)
 
 __all__ = [
     "Asset",
@@ -22,4 +25,5 @@ __all__ = [
     "AttributePredictionRecord",
     "UserProfileRecord",
     "AttributePreferenceRecord",
+    "VisualMetadataRecord",
 ]
