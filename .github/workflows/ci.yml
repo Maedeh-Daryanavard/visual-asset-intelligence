@@ -290,13 +290,26 @@ jobs:
 
       - name: Install dashboard dependencies
         run: |
-          python -m pip install -e ".[dev,dashboard]"
+          python -m pip install -e ".[dev,dashboard,database]"
+          python -m pip check
 
       - name: Check dashboard installation
         run: python -m streamlit --version
 
       - name: Validate dashboard Python files
-        run: python -m compileall frontend
+        run: python -m compileall -q frontend
+
+      - name: Run dashboard and asset browser tests
+        run: |
+          python -m pytest \
+            tests/test_asset_browser_api.py \
+            tests/test_dashboard_api_client.py \
+            tests/test_dashboard_search_payloads.py \
+            tests/test_dashboard_recommendation_payloads.py \
+            tests/test_dashboard_evaluation_data.py \
+            tests/test_dashboard_storage_selection.py \
+            tests/test_dashboard_ui_smoke.py \
+            -v -rs
 
 
   database-tests:

@@ -6,19 +6,25 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Visual Retrieval MVP completed (v0.1.0). Phase 2 implementation includes context-aware and preference-based recommendation; comprehensive evaluation, dashboard extension, and the v0.2.0 release remain pending.
+**Development status:** Visual Retrieval MVP released as v0.1.0. Phase 2 multimodal retrieval, explainable personalized recommendations, comprehensive evaluation, and the interactive dashboard are implemented and locally validated. The v0.2.0 release is pending.
 
-## Dashboard previews
+## Interactive intelligence dashboard
 
-### Visual similarity search
+The Streamlit workspace includes a live library overview, a paginated asset explorer, five visual, semantic and hybrid search modes, stored and uploaded-image aesthetic analysis, explainable context-aware recommendations, preference profile management, and published evaluation analytics.
+
+See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and usage.
+
+### Earlier dashboard previews
+
+#### Visual similarity search
 
 ![Visual Asset Intelligence Dashboard](docs/images/visual-search-demo.png)
 
-### Aesthetic intelligence
+#### Aesthetic intelligence
 
 ![Aesthetic Intelligence Dashboard](docs/images/aesthetic-intelligence-demo.png)
 
-The current Streamlit dashboard supports uploaded-image similarity search, image previews, configurable retrieval parameters, and aesthetic analysis. Multimodal and personalized recommendation features are available through the API and CLI; their dashboard integration is planned.
+These screenshots show the earlier visual and aesthetic interface. The expanded workspace also provides multimodal search, personalized recommendation, profile management and evaluation analytics.
 
 ## Implemented capabilities
 
@@ -30,9 +36,10 @@ The current Streamlit dashboard supports uploaded-image similarity search, image
 | Hybrid retrieval | Weighted Reciprocal Rank Fusion (RRF), configurable modality weights, PostgreSQL metadata filters, interpretable fusion contributions |
 | Aesthetic intelligence | Scene-aware multi-task prediction, overall aesthetic score, 11 attributes, 10 scene categories, calibration and test-time augmentation |
 | Context-aware recommendation | Retrieval, aesthetic quality and scene compatibility, configurable weights and missing-prediction policies |
+| Evaluation | Dataset manifests, isolated 872-image evaluation, paired method comparisons, synthetic profile effects, exploratory robustness intervals and warm latency benchmarks |
 | Personalized recommendation | Inline and persistent preference profiles, attribute targets and importance, weighted preference matching, attribute-level explanations |
 | Data management | Qdrant vector collections, PostgreSQL metadata and prediction history, SQLAlchemy repositories, Alembic migrations |
-| Application interfaces | FastAPI, Swagger UI, CLI tools, Streamlit visual and aesthetic dashboards |
+| Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles and evaluation |
 | Engineering | Pytest, Ruff, GitHub Actions, Dependabot, Docker builds and container smoke tests |
 
 ## System architecture
@@ -57,6 +64,10 @@ flowchart TD
     E --> L[Aesthetic API]
     K --> M[Streamlit dashboard]
     L --> M
+    J --> M
+    E --> N[Read-only asset metadata and preference API]
+    N --> M
+    O[Published evaluation summary] --> M
 ```
 
 Uploaded-image queries are supported by visual and hybrid retrieval. Recommendation currently accepts text, indexed-image, and combined indexed-image/text queries. Recommendation uses stored aesthetic predictions rather than running the aesthetic model for every request.
@@ -90,6 +101,8 @@ Explanations expose criterion scores, effective weights, ranking contributions, 
 See [Recommendation Engine](docs/recommendation_engine.md) and [User Preference Ranking](docs/user_preference_ranking.md).
 
 ## Evaluation and performance
+
+The following early component experiments use the original small development library. The comprehensive evaluation on the content-safe 872-image subset is reported separately below.
 
 ### Controlled personalization evaluation
 
@@ -150,6 +163,7 @@ The hybrid retrieval API benchmark measured 1,200 warm requests across three CPU
 | Filtered uploaded hybrid | 103.23 ms |
 
 These are local development benchmarks, not production-scale capacity estimates or service-level guarantees. The personalized engine benchmark excludes HTTP overhead, concurrent workloads, cold starts, and separate stored-profile lookup measurements.
+
 ## Recommendation System Evaluation
 
 The recommendation system has been systematically evaluated on a content-safe subset of 872 AADB images using 80 benchmark queries and six synthetic user preference profiles.
@@ -162,8 +176,8 @@ The recommendation system has been systematically evaluated on a content-safe su
 | Scene classification accuracy | 82.25% |
 | Context-aware NDCG@5 | 0.8155 |
 | Personalized mean NDCG@5 | 0.8168 |
-| Aesthetic reranking improvement | +10.6% |
-| Context-aware NDCG improvement over aesthetic reranking | +19.5% |
+| Mean reference aesthetic score improvement from aesthetic reranking (M4 vs M3, top 5) | +10.6% |
+| Relative NDCG@5 improvement from context-aware reranking (M5 vs M4) | +19.5% |
 | Personalized mean warm latency | 85.62 ms |
 | Benchmark ranking consistency | 300/300 |
 
@@ -175,6 +189,7 @@ The evaluation includes controlled retrieval comparisons, component-level ablati
 - [Detailed quantitative results and charts](docs/evaluation/results.md)
 
 These results use scene-based relevance proxies and synthetic preference profiles rather than human user-study judgments. Latency measurements represent warm, serial, in-process requests on pre-indexed assets.
+
 ## Technology stack
 
 | Category | Implemented technologies |
@@ -287,6 +302,7 @@ See [IAQA Model Card](docs/iaqa_model_card.md) and [Research Reproducibility](do
 - Validated through 45 automated dataset management tests.
 
 See [Dataset Management](docs/dataset_management.md) for implementation details and reproducibility instructions.
+
 ### Reproducible Incremental Evaluation Pipeline
 
 The platform includes a manifest-driven evaluation pipeline with content-addressed embedding caching, model fingerprinting, incremental feature extraction, isolated evaluation storage, and cross-storage integrity validation.
@@ -308,6 +324,7 @@ The platform includes a manifest-driven evaluation pipeline with content-address
 The evaluation pipeline successfully expanded the pilot dataset from 100 to 872 images without repeating previously completed feature extraction and aesthetic inference.
 
 See [Incremental Evaluation Pipeline](docs/incremental_evaluation_pipeline.md) for architecture, execution instructions, performance results, and limitations.
+
 ### Run the API and dashboard
 
 ```bash
@@ -322,7 +339,17 @@ In a separate terminal:
 python -m streamlit run frontend/app.py
 ```
 
-Dashboard: <http://localhost:8501>
+Dashboard: <http://localhost:8501> (or the port printed by Streamlit).
+
+To browse the prepared evaluation library instead of the default development library, stop the API and set both storage overrides before restarting it from the repository root:
+
+```powershell
+$env:VAI_DB_NAME = "visual_asset_intelligence_evaluation"
+$env:VAI_VECTOR_STORAGE = "outputs/evaluation/vector_store"
+python -m uvicorn visual_asset_intelligence.main:app --host 127.0.0.1 --port 8000
+```
+
+Use the [dashboard guide](docs/dashboard.md) for the verification and cleanup steps. The evaluation database and Qdrant collections must already be prepared. Local image files alone do not automatically register assets or generate embeddings.
 
 ## Usage examples
 
@@ -393,6 +420,8 @@ Replace `PROFILE_UUID` with the actual stored profile ID. The profile endpoints 
 |---|---|---|
 | GET | `/` | Application information |
 | GET | `/health` | Health check |
+| GET | `/assets` | Paginated read-only metadata with filename, format and orientation filters |
+| GET | `/assets/{asset_id}` | Public asset metadata (no server-local file path) |
 | GET | `/docs` | Interactive API documentation |
 | GET | `/retrieval/stats` | Visual vector statistics |
 | POST | `/retrieval/search` | Indexed visual search |
@@ -446,7 +475,9 @@ python -m scripts.validate_profile_api
 python -m scripts.validate_personalized_api
 ```
 
-The personalization evaluation scripts use the local 20-image benchmark and its recorded model version. Adapt these constants for other datasets or checkpoints.
+The earlier personalization evaluation scripts use the local 20-image benchmark and its recorded model version. Adapt these constants for other datasets or checkpoints. For the comprehensive evaluation, follow [the evaluation protocol](docs/recommendation_evaluation.md).
+
+Dashboard tests cover payload contracts, HTTP client failure handling, asset metadata API contracts, vector storage selection, aggregate evaluation data and an offline Streamlit analytics smoke test. These tests do not require local datasets or research checkpoints.
 
 ## Continuous integration and containerization
 
@@ -481,6 +512,11 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Recommendation API Benchmark](docs/recommendation_api_benchmark.md) | HTTP latency, throughput, memory and cold starts |
 | [User Preference Ranking](docs/user_preference_ranking.md) | Personalization, explanations and controlled evaluation |
 | [Performance Benchmarks](docs/benchmarks.md) | Retrieval and model performance experiments |
+| [Dataset Management](docs/dataset_management.md) | Dataset integrity and reproducible manifests |
+| [Incremental Evaluation Pipeline](docs/incremental_evaluation_pipeline.md) | Isolated processing and caching |
+| [Recommendation Evaluation](docs/recommendation_evaluation.md) | Comparative protocol and reproducibility |
+| [Evaluation Results](docs/evaluation/results.md) | Published aggregate results and plots |
+| [Dashboard](docs/dashboard.md) | Interactive workspace, configuration and limitations |
 
 ## Development roadmap
 
@@ -488,7 +524,7 @@ The base container smoke test does not constitute a full deployment of the optio
 |---|---|---|
 | 0 | Software engineering foundation | Completed |
 | 1 | Visual retrieval MVP | Completed — v0.1.0 |
-| 2 | Multimodal intelligence and recommendation | In progress |
+| 2 | Multimodal intelligence and recommendation | Implementation complete; v0.2.0 release pending |
 | 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | Planned |
 | 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Planned |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
@@ -510,20 +546,21 @@ The base container smoke test does not constitute a full deployment of the optio
 - [x] Hybrid multimodal retrieval
 - [x] Context-aware recommendation
 - [x] User preference-based ranking (implemented and locally validated)
-- [ ] Comprehensive recommendation evaluation
-- [ ] Multimodal and personalized recommendation dashboard extension
+- [x] Comprehensive recommendation evaluation
+- [x] Multimodal and personalized recommendation dashboard extension
 - [ ] Release v0.2.0
 
-The existing visual and aesthetic dashboards and component-level evaluations are implemented. The remaining evaluation and dashboard tasks refer to comprehensive cross-component evaluation and expanded recommendation interfaces.
+All Phase 2 functional components and evaluation workflows are implemented. The remaining milestone is the v0.2.0 release.
 
 ## Current limitations
 
-- Local evaluation uses a small 20-image dataset and synthetic preference profiles; larger-scale and human-annotated evaluation remains necessary.
+- The comprehensive evaluation uses 872 content-safe AADB images, 834 scene references and 80 benchmark queries. Scene-level relevance proxies and six synthetic profiles do not establish human preference satisfaction; broader datasets and human-annotated evaluation remain necessary.
 - Recommendation uses explicit preferences, not learned user behavior or collaborative filtering.
 - Aesthetic predictions are model estimates, not ground-truth user judgments.
 - Local Qdrant storage is intended for single-process access; production-scale deployment has not been validated.
 - Research checkpoints and datasets are not bundled.
-- Uploaded-image recommendation, profile authentication, and ownership enforcement are not implemented.
+- Uploaded-image recommendation, profile authentication, and ownership enforcement are not implemented. Run the API and dashboard in a trusted local environment; do not expose them publicly without access control.
+- Removing source images does not automatically remove their database metadata or embeddings. Keep PostgreSQL, Qdrant and source files consistent. Dashboard analytics show the published benchmark, not live quality measurements.
 - Advanced XAI, LLM/RAG reasoning, adaptive ANN–SNN serving, and cloud deployment remain planned capabilities.
 
 ## Author

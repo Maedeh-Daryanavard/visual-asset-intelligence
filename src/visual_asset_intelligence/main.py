@@ -1,9 +1,11 @@
 """Main FastAPI application."""
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from importlib import import_module
 from importlib.metadata import version
+from pathlib import Path
 
 from fastapi import FastAPI
 
@@ -38,7 +40,17 @@ async def lifespan(app: FastAPI):
             logger.info("Vector retrieval dependencies are unavailable.")
 
         else:
-            manager = VectorStoreManager()
+            storage_override = os.getenv("VAI_VECTOR_STORAGE")
+
+            if storage_override:
+                storage_path = Path(storage_override).resolve()
+
+                if not storage_path.is_dir():
+                    raise RuntimeError(f"Vector storage does not exist: {storage_path}")
+
+                manager = VectorStoreManager(storage_path=storage_path)
+            else:
+                manager = VectorStoreManager()
 
             app.state.vector_store_manager = manager
             app.state.vector_store = manager.dinov2_store
@@ -224,3 +236,21 @@ except ModuleNotFoundError as exc:
 
 else:
     app.include_router(profiles_router)
+
+try:
+    import_module("psycopg")
+
+    from visual_asset_intelligence.api.assets import router as assets_router
+
+except ModuleNotFoundError as exc:
+    if exc.name not in {
+        "sqlalchemy",
+        "psycopg",
+        "pydantic_settings",
+    }:
+        raise
+
+    logger.info("Asset explorer API is unavailable.")
+
+else:
+    app.include_router(assets_router)
