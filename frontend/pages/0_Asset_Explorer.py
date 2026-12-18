@@ -11,6 +11,7 @@ from frontend.ui import (
     selected_filters,
     show_thumbnail,
     use_asset_for_aesthetics,
+    use_asset_for_assistant,
     use_asset_for_recommendation,
     use_asset_for_search,
 )
@@ -103,6 +104,8 @@ for start in range(0, len(assets), 4):
                 use_asset_for_aesthetics(asset["asset_id"])
             if st.button("Recommend", key=f"rec_{asset['asset_id']}"):
                 use_asset_for_recommendation(asset["asset_id"])
+            if st.button("Ask assistant", key=f"ask_{asset['asset_id']}"):
+                use_asset_for_assistant(asset["asset_id"], client.base_url)
             with st.expander("Metadata"):
                 st.json(asset)
 

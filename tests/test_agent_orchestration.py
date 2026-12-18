@@ -184,6 +184,30 @@ class AgentOrchestrationTests(unittest.TestCase):
         self.assertEqual(args[0].options.output_format, "json")
         self.assertTrue(kwargs["allow_single_json_fence"])
 
+    def test_visual_metadata_alias_rules_only(self):
+        agent = AgentOrchestrator(self.registry)
+        plan = agent.plan(
+            AgentRequest(
+                message="Show visual metadata",
+                asset_id=ASSET,
+            )
+        )
+        self.assertEqual(plan.status, READY)
+        self.assertEqual(plan.source, "explicit_rule")
+        self.assertEqual(plan.tool_call.name, "visual_metadata")
+        self.assertEqual(
+            plan.tool_call.arguments,
+            {"asset_id": ASSET, "limit": 5},
+        )
+
+        for message in ("Show visual metadata", ASSET):
+            with self.subTest(message=message):
+                plan = agent.plan(AgentRequest(message=message))
+                self.assertEqual(plan.status, "clarify")
+                self.assertIsNone(plan.tool_call)
+
+        self.handler.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
