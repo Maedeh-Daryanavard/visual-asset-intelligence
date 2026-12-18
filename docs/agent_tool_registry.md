@@ -18,6 +18,7 @@ evaluation and an explicit clarify/unsupported path.
 | aesthetic_results | asset_id | Stored specialist aesthetic predictions only |
 | visual_metadata | asset_id, limit | Bounded stored generated observations |
 | recommend_images | query, top_k, optional target_scene | Recommendation ranking |
+| catalog_query | operation, applicable scene and limit | Trusted parameterized catalog SELECT recipes |
 
 Only trusted application code can bind callbacks for these names. An empty
 registry exposes no executable tools. Catalog definitions are not live
@@ -42,8 +43,9 @@ handlers must independently enforce read-only behavior, authorization,
 resource limits and safe evidence projections; model text and returned
 metadata are untrusted data rather than instructions or guaranteed facts.
 
-The application has not yet exposed an agent API. Agent planning, semantic
-routing and actual retrieval/database adapters follow separately.
+The [assistant API](assistant_api.md) now exposes guarded previews and one-time
+confirmed execution of the bound tools. The [catalog query contract](catalog_queries.md)
+defines the additional finite database operations.
 
 ## Offline validation
 

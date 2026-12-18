@@ -5,6 +5,11 @@ from collections.abc import Callable
 
 from pydantic import ValidationError
 
+from visual_asset_intelligence.agent.catalog_planning import (
+    catalog_needs_model,
+    catalog_route,
+    plan_catalog_request,
+)
 from visual_asset_intelligence.agent.errors import (
     ToolArgumentsError,
     ToolError,
@@ -20,13 +25,14 @@ from visual_asset_intelligence.schemas.agent_orchestration import (
     IntentDecision,
 )
 from visual_asset_intelligence.schemas.agent_tools import ToolCall
+from visual_asset_intelligence.schemas.catalog_query import CatalogIntentDecision
 from visual_asset_intelligence.schemas.generation import (
     ChatMessage,
     GenerationOptions,
     TextGenerationRequest,
 )
 
-POLICY_VERSION = "hybrid-intent-v1"
+POLICY_VERSION = "hybrid-intent-v2-catalog"
 INTENT_PROMPT = (
     "Classify the user's request into exactly one intent. "
     "image_search: find pictures from a text description; "
@@ -119,6 +125,8 @@ class LLMIntentClassifier:
 
 
 def explicit_intents(message: str) -> tuple[str, ...]:
+    if catalog_route(message):
+        return () if catalog_needs_model(message) else ("catalog_query",)
     matches = tuple(
         name for name, pattern in _SPECIAL_RULES if re.search(pattern, message, re.I)
     )
@@ -154,9 +162,12 @@ class AgentOrchestrator:
         self,
         registry: ToolRegistry,
         classifier: Callable[[str], IntentDecision] | None = None,
+        *,
+        catalog_classifier: Callable[[str], CatalogIntentDecision] | None = None,
     ):
         self.registry = registry
         self.classifier = classifier
+        self.catalog_classifier = catalog_classifier
 
     def plan(self, request: AgentRequest) -> AgentPlan:
         if not isinstance(request, AgentRequest):
@@ -176,6 +187,11 @@ class AgentOrchestrator:
                 source="policy",
                 reason="Please specify one positive action.",
             )
+        catalog_plan = plan_catalog_request(
+            request, self.registry, self.catalog_classifier
+        )
+        if catalog_plan is not None:
+            return catalog_plan
         rules = explicit_intents(message)
         if len(rules) > 1:
             return AgentPlan(
@@ -215,6 +231,14 @@ class AgentOrchestrator:
         }
         intent = rule or model_intent
         source = "explicit_rule" if rule else "llm_proposal"
+        if intent == "catalog_query":
+            # The generic image classifier cannot authorize catalog arguments.
+            return AgentPlan(
+                status="clarify",
+                source="policy",
+                reason="Ask a supported catalog question.",
+                **info,
+            )
         if intent == "unsupported":
             return AgentPlan(
                 status="unsupported",

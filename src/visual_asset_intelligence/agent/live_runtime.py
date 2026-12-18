@@ -111,6 +111,7 @@ class PostgresAgentCatalog:
 
 def create_live_registry(manager, *, aesthetic_model_version):
     """Reuse the application's vector manager and existing search/ranking engines."""
+    from visual_asset_intelligence.database.catalog_queries import CatalogQueryService
     from visual_asset_intelligence.recommendation.engine import RecommendationEngine
     from visual_asset_intelligence.retrieval.hybrid_search import HybridSearchEngine
     from visual_asset_intelligence.retrieval.semantic_search import SemanticSearchEngine
@@ -132,4 +133,7 @@ def create_live_registry(manager, *, aesthetic_model_version):
         visual_search=search_visual,
         recommend=recommendation.recommend,
         aesthetic_model_version=aesthetic_model_version,
+        query_catalog=CatalogQueryService(
+            aesthetic_model_version=aesthetic_model_version
+        ).execute,
     )

@@ -23,6 +23,7 @@ from visual_asset_intelligence.schemas.assistant import (
     AssistantPreview,
     RoutingMode,
 )
+from visual_asset_intelligence.schemas.catalog_query import CatalogIntentDecision
 
 CONFIRMATION_TTL_SECONDS = 120
 MAX_PENDING_PLANS = 32
@@ -108,15 +109,24 @@ class AssistantService:
         aesthetic_model_version: str,
         routing_mode: RoutingMode = "rules",
         classifier: Callable[[str], IntentDecision] | None = None,
+        catalog_classifier: Callable[[str], CatalogIntentDecision] | None = None,
         pending: PendingPlanStore | None = None,
     ):
         if routing_mode not in ("rules", "qwen_fallback"):
             raise ValueError("Unsupported assistant routing mode.")
         if (routing_mode == "qwen_fallback") != (classifier is not None):
             raise ValueError("Routing mode and classifier must agree.")
+        if catalog_classifier is not None and routing_mode != "qwen_fallback":
+            raise ValueError("Catalog classifier requires qwen_fallback mode.")
         self._registry = registry
         self._rules = AgentOrchestrator(registry)
-        self._fallback = AgentOrchestrator(registry, classifier) if classifier else None
+        self._fallback = (
+            AgentOrchestrator(
+                registry, classifier, catalog_classifier=catalog_classifier
+            )
+            if classifier is not None
+            else None
+        )
         self._pending = pending if pending is not None else PendingPlanStore()
         self._operation = Lock()
         self._config = AssistantConfig(

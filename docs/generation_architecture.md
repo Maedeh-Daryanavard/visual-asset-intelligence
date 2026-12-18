@@ -8,7 +8,8 @@ observations. [Versioned persistence](visual_metadata_persistence.md),
 [incremental extraction](incremental_visual_metadata.md) and the
 [read-only API](visual_metadata_api.md) are implemented. The pinned Qwen text
 adapter, typed generation and [controlled assistant](assistant_api.md) are now
-implemented; SQL reasoning and RAG remain pending.
+implemented. [Controlled catalog queries](catalog_queries.md) now provide
+bounded read-only SQL reasoning. Document RAG remains pending.
 
 ## Design
 
@@ -139,17 +140,17 @@ initialize adapters or expose inference, raw inputs or credentials.
   Credential handling, consent and data transmission controls belong to
   the future cloud integration. No network-capable inference adapter ships here.
 - Generation responses are data, not executable commands. The assistant uses
-  a separate static tool registry and explicit confirmation. SQL access will
-  require its own read-only policy and validation.
+  a separate static tool registry and explicit confirmation. Catalog SQL uses
+  strict typed operations and trusted SELECT recipes in read-only transactions.
+  Neither the LLM nor clients supply executable SQL.
 - Mock results are labeled by provenance and must never be treated as
   empirical VLM/LLM predictions.
 
 ## Next implementation stages
 
-1. Extend the controlled assistant with read-only database reasoning.
-2. Implement document ingestion, retrieval, evidence-grounded answers,
+1. Implement document ingestion, retrieval, evidence-grounded answers,
    and assistant integration.
-3. Integrate the conversational dashboard and evaluate grounding, latency and
+2. Integrate the conversational dashboard and evaluate grounding, latency and
    resource usage. See [LLM and agent validation](llm_agent_validation.md) for
    measured local results and remaining limitations.
 

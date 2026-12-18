@@ -4,6 +4,7 @@ import os
 from collections.abc import Mapping
 
 from visual_asset_intelligence.agent.assistant_service import AssistantService
+from visual_asset_intelligence.agent.catalog_planning import LLMCatalogClassifier
 from visual_asset_intelligence.agent.orchestration import LLMIntentClassifier
 from visual_asset_intelligence.generation.config import GenerationSettings
 from visual_asset_intelligence.generation.errors import (
@@ -28,6 +29,9 @@ class EphemeralQwenClassifier:
         ):
             raise GenerationConfigError("Configure the pinned local Qwen text model.")
 
+    def _classify(self, service, message):
+        return LLMIntentClassifier(service)(message)
+
     def __call__(self, message):
         try:
             import psutil
@@ -37,9 +41,16 @@ class EphemeralQwenClassifier:
             raise ProviderUnavailableError("Insufficient RAM for Qwen routing.")
         service = GenerationService(self._settings)
         try:
-            return LLMIntentClassifier(service)(message)
+            return self._classify(service, message)
         finally:
             service.close()
+
+
+class EphemeralQwenCatalogClassifier(EphemeralQwenClassifier):
+    """Use the same memory guard and lifecycle for catalog operation labels."""
+
+    def _classify(self, service, message):
+        return LLMCatalogClassifier(service)(message)
 
 
 def create_assistant_service(
@@ -64,8 +75,11 @@ def create_assistant_service(
     mode = env.get("VAI_ASSISTANT_ROUTING_MODE", "rules")
     if mode == "rules":
         classifier = None
+        catalog_classifier = None
     elif mode == "qwen_fallback":
-        classifier = EphemeralQwenClassifier(GenerationSettings.from_env(env))
+        settings = GenerationSettings.from_env(env)
+        classifier = EphemeralQwenClassifier(settings)
+        catalog_classifier = EphemeralQwenCatalogClassifier(settings)
     else:
         raise GenerationConfigError("Invalid assistant routing mode.")
 
@@ -78,4 +92,5 @@ def create_assistant_service(
         aesthetic_model_version=version,
         routing_mode=mode,
         classifier=classifier,
+        catalog_classifier=catalog_classifier,
     )

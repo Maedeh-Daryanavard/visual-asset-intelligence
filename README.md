@@ -6,7 +6,7 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation and local VLM metadata pipeline are implemented and locally validated. Local LLM inference, typed generation and confirmation-based tool execution are implemented and locally validated. SQL reasoning, document RAG and the conversational dashboard remain pending.
+**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation and local VLM metadata pipeline are implemented and locally validated. Local LLM inference, typed generation and confirmation-based tool execution are implemented and locally validated. Bounded natural-language catalog queries are implemented and locally validated. Document RAG and the conversational dashboard remain pending.
 
 ## Interactive intelligence dashboard
 
@@ -39,7 +39,8 @@ See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and us
 | Evaluation | Dataset manifests, isolated 872-image evaluation, paired method comparisons, synthetic profile effects, exploratory robustness intervals and warm latency benchmarks |
 | Personalized recommendation | Inline and persistent preference profiles, attribute targets and importance, weighted preference matching, attribute-level explanations |
 | Local VLM metadata | Pinned CPU SmolVLM-256M/500M adapters, experimental captions, objects and scene observations, versioned PostgreSQL persistence, resumable extraction and a read-only evidence API |
-| Local LLM and assistant | Pinned CPU Qwen2.5-0.5B, strict typed JSON validation, guarded routing and confirmation-based execution of six read-only tools |
+| Local LLM and assistant | Pinned CPU Qwen2.5-0.5B, strict typed JSON validation, guarded routing and confirmation-based execution of seven read-only tools |
+| Database reasoning | Six finite catalog operations, parameterized SQLAlchemy SELECT recipes, read-only PostgreSQL transactions and confirmed structured evidence |
 | Data management | Qdrant vector collections, PostgreSQL metadata and prediction history, SQLAlchemy repositories, Alembic migrations |
 | Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles and evaluation |
 | Engineering | Pytest, Ruff, GitHub Actions, Dependabot, Docker builds and container smoke tests |
@@ -107,7 +108,7 @@ arbitrary executable commands or SQL and does not synthesize free-form answers.
 
 Small CPU engineering checks reported 8/8 schema-valid structured outputs and
 7/8 exact reference matches. The guarded router matched 11/12 expected plans
-with real Qwen proposals (3/9 raw model proposals exact). All six live tools
+with real Qwen proposals (3/9 raw model proposals exact). All six original live tools
 passed on the isolated 872-image evaluation catalog. HTTP validation passed
 for confirmation, cancellation and replay protection; the Qwen HTTP fallback
 attempt did not complete successfully and returned clarification without
@@ -117,6 +118,28 @@ production readiness.
 See [LLM and agent validation](docs/llm_agent_validation.md) and
 [Assistant API](docs/assistant_api.md). The assistant is disabled by default.
 Run it only in a trusted, single-user local environment.
+
+## Controlled natural-language database reasoning (Phase 3)
+
+The seventh assistant tool, `catalog_query`, supports English catalog counts,
+predicted-scene distributions, aesthetic summaries, bounded rankings and
+generated visual metadata coverage. Confirmed plans execute trusted,
+parameterized SQLAlchemy SELECT recipes in PostgreSQL read-only transactions.
+The language model cannot supply executable SQL or set database/model configuration.
+
+On the isolated 872-image evaluation catalog, eight questions matched
+independent reference calculations, both directly and through the confirmed
+Assistant API. The focused run passed 140 tests and 95 subtests. The optional
+Qwen operation router matched 3/6 authored paraphrases; all three other
+proposals resulted in clarification. The synthetic-label test matched 6/6.
+These small tests measure bounded engineering behavior, not general
+natural-language accuracy.
+
+Examples: "How many landscape images?", "What is the average aesthetic
+score?", and "Show the top 3 landscape images by aesthetic score".
+
+See [Controlled catalog queries](docs/catalog_queries.md) for reproduction,
+prediction semantics, safety controls and measured limitations.
 
 ## Recommendation methodology
 
@@ -586,6 +609,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Live Agent Tools](docs/agent_live_tools.md) | Bounded read-only evidence |
 | [Assistant API](docs/assistant_api.md) | Confirmation lifecycle and local runtime |
 | [LLM and Agent Validation](docs/llm_agent_validation.md) | Measured results, limitations and reproducibility |
+| [Controlled catalog queries](docs/catalog_queries.md) | Natural-language database operations and read-only SQL |
 
 ## Development roadmap
 
@@ -628,7 +652,8 @@ Phase 2 functional components and evaluation workflows are implemented and relea
 - [x] Versioned visual metadata persistence, incremental extraction and read API
 - [x] Real local LLM adapter and controlled tool routing
 - [x] Confirmation-based read-only assistant API
-- [ ] Read-only SQL reasoning and document RAG
+- [x] Controlled read-only SQL reasoning
+- [ ] Document ingestion and citation-grounded RAG
 - [ ] Grounded assistant integration and comprehensive generation evaluation
 
 ## Current limitations
@@ -642,7 +667,7 @@ Phase 2 functional components and evaluation workflows are implemented and relea
 - Removing source images does not automatically remove their database metadata or embeddings. Keep PostgreSQL, Qdrant and source files consistent. Dashboard analytics show the published benchmark, not live quality measurements.
 - Generated VLM observations are unreviewed, can be incorrect or truncated, and cover only the local engineering pilot. They do not replace dedicated scene and aesthetic predictions; no human-annotated caption/object accuracy assessment is established.
 - Small local LLMs can produce schema-valid but incorrect values or unsupported prose. Rules and clarification protect tool execution; they do not prove semantic correctness. The HTTP fallback was not validated for successful inference in the recorded run.
-- The assistant is local and single-user, not authenticated or suitable for public deployment. SQL/RAG reasoning, conversational answer synthesis, advanced XAI, adaptive ANN–SNN serving and cloud deployment remain planned capabilities.
+- The assistant is local and single-user, not authenticated or suitable for public deployment. Unrestricted text-to-SQL is intentionally unsupported. Document RAG, conversational answer synthesis, advanced XAI, adaptive ANN–SNN serving and cloud deployment remain planned capabilities.
 
 ## Author
 

@@ -180,7 +180,10 @@ class LiveToolTests(unittest.TestCase):
         return self.registry.execute(ToolCall(name=name, arguments=args)).data
 
     def test_six_bindings_no_resources_invoked_at_construction(self):
-        self.assertEqual(set(self.registry.available_names), set(TOOL_CATALOG))
+        self.assertEqual(
+            set(self.registry.available_names),
+            set(TOOL_CATALOG) - {"catalog_query"},
+        )
         self.assertEqual(self.catalog.mock_calls, [])
         self.semantic.assert_not_called()
         self.visual.assert_not_called()

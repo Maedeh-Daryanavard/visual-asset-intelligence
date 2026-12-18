@@ -1,7 +1,8 @@
 # Live, bounded agent tools
 
-The six static tool names now bind to existing application search and catalog
-services. The orchestration layer is unchanged. No model is given SQL, a shell,
+The original six image tool names bind to existing application search and
+catalog services. The seventh tool, catalog_query, binds a finite typed query
+compiler and read-only PostgreSQL service. No model is given SQL, a shell,
 image file paths, credentials, a writable repository or a dynamically imported
 function. A valid plan still requires explicit caller confirmation.
 
@@ -15,6 +16,7 @@ function. A valid plan still requires explicit caller confirmation.
 | aesthetic_results | AestheticRepository.get_latest | Stored specialist prediction and attributes |
 | visual_metadata | PostgresVisualMetadataReader | Approved first, then labeled unreviewed; never rejected |
 | recommend_images | RecommendationEngine / HybridSearchEngine | Text-driven ranking and numeric contributions |
+| catalog_query | CatalogQueryService | Bounded counts, summaries, ranks and metadata coverage |
 
 The recommendation adapter selects a fixed candidate pool of 30 with at most ten
 returned results, uses the trusted IAQA version, and does not apply personalized
@@ -57,4 +59,6 @@ per-tenant filtering must be added before multi-user use. The tool adapters do n
 provide full resource isolation, an OS sandbox, arbitrary natural language SQL
 or a public execution endpoint. Future RAG and assistant-response composition must
 treat every returned text field as data. The live smoke is functional validation,
-not a new retrieval quality benchmark.
+not a new retrieval quality benchmark. The separate [catalog query validation](catalog_queries.md)
+checks the seventh tool against independent reference calculations and
+confirmation-based HTTP execution.

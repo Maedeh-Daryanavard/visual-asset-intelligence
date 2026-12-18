@@ -23,6 +23,7 @@ from visual_asset_intelligence.schemas.agent_tools import (
     VisualMetadataArgs,
     VisualSimilarityArgs,
 )
+from visual_asset_intelligence.schemas.catalog_query import CatalogQuery
 from visual_asset_intelligence.schemas.structured_generation import (
     StrictStructuredModel,
 )
@@ -71,6 +72,11 @@ _SPECS = (
         "recommend_images",
         "Rank images for a text query and optional target scene.",
         RecommendImagesArgs,
+    ),
+    ToolSpec(
+        "catalog_query",
+        "Read catalog counts, statistics, rankings or metadata coverage.",
+        CatalogQuery,
     ),
 )
 TOOL_CATALOG: Mapping[ToolName, ToolSpec] = MappingProxyType(

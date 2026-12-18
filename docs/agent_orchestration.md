@@ -44,5 +44,9 @@ catalog available for plan validation. Small-case results are not representative
 accuracy estimates. The model-only implicit request can remain incorrect in the
 live pilot, because confirmation is required even for a valid-looking plan.
 
-Next: bind actual image retrieval and catalog evidence handlers, validate against
-the isolated evaluation store, and then expose a bounded API.
+The in-process planner described above is now reused by the
+[confirmation-based HTTP API](assistant_api.md). The original image routing
+benchmark remains unchanged. [Catalog reasoning](catalog_queries.md) adds a
+separate direct-question grammar, optional typed operation proposal with
+independent agreement checks, and a seventh read-only tool. No proposal can
+execute arbitrary SQL.

@@ -1,8 +1,8 @@
 # Local confirmation-based assistant API
 
 The assistant is disabled unless explicitly enabled by an application operator.
-It reuses the existing FastAPI vector manager and the six previously validated
-read-only tool implementations. No model is loaded when the application starts.
+It reuses the existing FastAPI vector manager and seven read-only tools:
+the original six image tools and the bounded catalog_query tool. No model is loaded when the application starts.
 
 ## Runtime settings
 
@@ -22,7 +22,9 @@ The server must be bound to loopback with one process (no multi-worker mode).
 
 In rules mode the deterministic planner does not load a language model. In
 fallback mode only requests without explicit recognized intent may invoke the
-pinned local Qwen provider. Early policy stops still apply. Qwen checks available
+pinned local Qwen provider. Explicit catalog paraphrases use a separate
+operation-only classifier and finite grammar agreement check. Recognized
+direct catalog questions never load Qwen. Early policy stops still apply. Qwen checks available
 RAM (4.5 GiB) before generation and is closed after each proposal, including failure.
 The existing CLIP runtime is lazy and may retain its model across requests.
 If resources or generated output are unavailable, unresolved requests clarify
@@ -63,11 +65,16 @@ other machines, use multi-worker mode, or treat the rules as complete natural
 language security. Production deployment requires authentication, authorization,
 user/session-bound approvals, resource limits and a durable approval strategy
 if multiple workers are necessary. Rules are presently English heuristics.
-The API deliberately does not implement unrestricted agent loops, SQL or RAG.
+The API deliberately does not implement unrestricted agent loops, arbitrary
+SQL or RAG. The [catalog query tool](catalog_queries.md) accepts only finite
+validated operations and runs parameterized SELECT recipes after confirmation.
 
 The check_assistant_api script performs a real HTTP smoke test against the
-previously validated 872-image evaluation store. It checks all six tools, confirms
-the exact preview, rejects client plan replacement, tests cancellation and replay,
+previously validated 872-image evaluation store. It checks the original six
+image tools, confirms the exact preview, rejects client plan replacement,
+tests cancellation and replay,
 and optionally attempts Qwen fallback without executing its proposal. The fallback
 result is reported separately from functional API success: a valid HTTP response
 does not prove an accurate model proposal or successful generation.
+The separate check_catalog_assistant_api smoke verifies all eight authored
+catalog queries through HTTP in rules mode. See [catalog validation](catalog_queries.md).

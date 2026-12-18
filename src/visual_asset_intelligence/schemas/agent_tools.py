@@ -15,6 +15,7 @@ ToolName = Literal[
     "aesthetic_results",
     "visual_metadata",
     "recommend_images",
+    "catalog_query",
 ]
 AssetIdentifier = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 SearchText = Annotated[
