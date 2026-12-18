@@ -147,27 +147,28 @@ for index, turn in enumerate(session.history):
     )
 
 if session.has_pending:
-    st.warning("Review the proposed tool and exact arguments before confirming.")
-    st.caption(f"Local approval time remaining: {session.remaining_seconds()} s")
-    left, right = st.columns(2)
-    if left.button(
-        "Confirm and execute",
-        type="primary",
-        key="assistant_confirm",
-        disabled=not assistant_enabled,
-    ):
-        with st.spinner("Executing the confirmed tool…"):
+    with st.container(border=True, key="vai_approval"):
+        st.warning("Review the proposed tool and exact arguments before confirming.")
+        st.caption(f"Local approval time remaining: {session.remaining_seconds()} s")
+        left, right = st.columns(2)
+        if left.button(
+            "Confirm and execute",
+            type="primary",
+            key="assistant_confirm",
+            disabled=not assistant_enabled,
+        ):
+            with st.spinner("Executing the confirmed tool…"):
+                try:
+                    session.confirm(api)
+                except ValueError as exc:
+                    st.text(str(exc))
+            st.rerun()
+        if right.button("Cancel plan", key="assistant_cancel"):
             try:
-                session.confirm(api)
+                session.cancel(api)
             except ValueError as exc:
                 st.text(str(exc))
-        st.rerun()
-    if right.button("Cancel plan", key="assistant_cancel"):
-        try:
-            session.cancel(api)
-        except ValueError as exc:
-            st.text(str(exc))
-        st.rerun()
+            st.rerun()
 
 message = st.chat_input(
     "Ask about the documents" if document_mode else "Ask about your image catalog",

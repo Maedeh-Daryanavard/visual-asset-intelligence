@@ -1,0 +1,112 @@
+{
+  "questions": [
+    {
+      "id": "release-pending-plan-count",
+      "question": "How many pending confirmation plans can the assistant retain at once?",
+      "source": "docs/assistant_api.md",
+      "anchor": "32 pending plans are retained"
+    },
+    {
+      "id": "release-failed-execution",
+      "question": "If a confirmed assistant operation fails, what happens to its confirmation token?",
+      "source": "docs/assistant_api.md",
+      "anchor": "Failures still consume the token."
+    },
+    {
+      "id": "release-ranking-ties",
+      "question": "What secondary key breaks ties when two images have the same aesthetic score?",
+      "source": "docs/catalog_queries.md",
+      "anchor": "Stored IAQA score, then asset ID for ties"
+    },
+    {
+      "id": "release-empty-aggregate",
+      "question": "What statistics are returned if a catalog aesthetic summary has no matching images?",
+      "source": "docs/catalog_queries.md",
+      "anchor": "return count zero and null statistics"
+    },
+    {
+      "id": "release-page-cap",
+      "question": "What is the largest permitted page size for the generated visual metadata list?",
+      "source": "docs/visual_metadata_api.md",
+      "anchor": "limit` (1–100, default 20)"
+    },
+    {
+      "id": "release-empty-evidence",
+      "question": "What HTTP response does the metadata API give for a known image with no matching predictions?",
+      "source": "docs/visual_metadata_api.md",
+      "anchor": "matching predictions returns an empty page (200)"
+    },
+    {
+      "id": "release-import-conflict",
+      "question": "What happens to the import batch when the same prediction identity has conflicting generated evidence?",
+      "source": "docs/visual_metadata_persistence.md",
+      "anchor": "changed evidence under the same identity raises an error\nand rolls back the batch"
+    },
+    {
+      "id": "release-conversation-length",
+      "question": "How many messages are allowed in a generation request conversation?",
+      "source": "docs/generation_architecture.md",
+      "anchor": "conversations to 16 messages"
+    },
+    {
+      "id": "release-maximum-output",
+      "question": "What is the portable output-token ceiling of the generation architecture?",
+      "source": "docs/generation_architecture.md",
+      "anchor": "portable output token ceiling is 1,024"
+    },
+    {
+      "id": "release-typed-duplicates",
+      "question": "How does the typed JSON generation contract handle duplicate keys?",
+      "source": "docs/typed_structured_generation.md",
+      "anchor": "Duplicate keys, arrays and non-finite numbers are\n  rejected."
+    },
+    {
+      "id": "release-qwen-input",
+      "question": "What input token limit applies to the Qwen pilot after the chat template is applied?",
+      "source": "docs/local_llm_pilot.md",
+      "anchor": "Input limit: 2048 tokens after applying the chat template."
+    },
+    {
+      "id": "release-extraction-cap",
+      "question": "What is the default maximum number of new images scheduled for an incremental metadata extraction run?",
+      "source": "docs/incremental_visual_metadata.md",
+      "anchor": "caps the number of missing images processed in a run (default\n10)"
+    },
+    {
+      "id": "release-unknown-concurrency",
+      "question": "What p95 document question-answering latency was measured with twenty concurrent users?",
+      "source": null,
+      "anchor": null
+    },
+    {
+      "id": "release-unknown-tls",
+      "question": "Which certificate authority issued the TLS certificate for the publicly hosted assistant dashboard?",
+      "source": null,
+      "anchor": null
+    },
+    {
+      "id": "release-unknown-caption-agreement",
+      "question": "What Cohen's kappa value was measured between two human caption reviewers of the VLM validation images?",
+      "source": null,
+      "anchor": null
+    },
+    {
+      "id": "release-unknown-object-recall",
+      "question": "What object-level recall did SmolVLM-500M achieve against human bounding-box annotations on the test catalog?",
+      "source": null,
+      "anchor": null
+    },
+    {
+      "id": "release-unknown-cloud-cost",
+      "question": "What is the monthly cost in euros of the project's managed production PostgreSQL instance?",
+      "source": null,
+      "anchor": null
+    },
+    {
+      "id": "release-unknown-redis",
+      "question": "What is the hostname of the Redis server storing durable assistant confirmation tokens in production?",
+      "source": null,
+      "anchor": null
+    }
+  ]
+}

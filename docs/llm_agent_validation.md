@@ -96,14 +96,17 @@ memory and dependency versions affect runtime. The live smoke scripts must
 use the verified evaluation database and existing evaluation vector store,
 not the main application catalog.
 
-## Remaining work
+## Release scope and remaining work
 
 - Bounded read-only database reasoning is now implemented and validated
   separately; see [catalog queries](catalog_queries.md) for Issue #73 results.
-- Document ingestion, vector retrieval and citation-grounded generation.
-- Conversational dashboard and broader held-out assistant evaluation.
-- Successful real HTTP fallback inference under adequate RAM, end-to-end
-  response grounding and failure-mode assessment before v0.3.0.
+- Document source search and the conversational dashboard are implemented.
+  Extractive QA stays experimental because measured answer coverage is low.
+  See [Phase 3 evaluation](evaluation/phase3_results.md).
+- Successful real HTTP fallback inference under adequate RAM, wider
+  independently annotated evaluation and stronger factual answering remain
+  future work. The rules-only local release does not rely on successful
+  HTTP LLM inference.
 
 The assistant is a local single-user development API, not an authenticated
 multi-user service. Tool plans require explicit confirmation; outputs are

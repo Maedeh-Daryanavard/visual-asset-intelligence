@@ -27,6 +27,18 @@ ENABLED = {
 }
 
 
+class RagReleaseSettingsTests(unittest.TestCase):
+    def test_release_artifact_default_and_explicit_override(self):
+        default = runtime.RagSettings.from_env({})
+        self.assertFalse(default.enabled)
+        self.assertFalse(default.experimental_qa_enabled)
+        self.assertEqual(default.artifact_dir, Path("outputs/evaluation/rag_v030"))
+        configured = runtime.RagSettings.from_env(
+            {**ENABLED, "VAI_RAG_ARTIFACT_DIR": "outputs/custom_documents"}
+        )
+        self.assertEqual(configured.artifact_dir, Path("outputs/custom_documents"))
+
+
 class RagAPITests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

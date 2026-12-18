@@ -332,6 +332,7 @@ jobs:
             tests/test_dashboard_assistant_client.py \
             tests/test_dashboard_assistant_state.py \
             tests/test_dashboard_assistant_ui.py \
+            tests/test_dashboard_design.py \
             -v -rs
 
 

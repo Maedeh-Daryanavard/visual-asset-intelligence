@@ -1,4 +1,10 @@
-# Local document corpus and RAG benchmark (Step 71.A)
+# Local document corpus and RAG benchmark
+
+The original Step 71.A experiments used the 12-source corpus. For v0.3.0,
+regenerate the allow-listed documents in a separate release artifact
+directory after changing the README or other indexed files. Historical
+hashes and evaluation results remain associated with the frozen source
+revision; see [Phase 3 evaluation](evaluation/phase3_results.md).
 
 Issues #74 and #75 are implemented incrementally on one branch. This first
 stage produces a deterministic document corpus and authored retrieval
@@ -72,14 +78,18 @@ Retrieval alone still returns nearest passages; later answer generation
 must assess evidence sufficiency rather than treating a returned result
 as proof. Questions and anchors are not included in the indexed sources.
 
-## Reproduction on Windows
+## Prepare current release documents on Windows
 
-From the repository root:
+From the repository root, stop the API and dashboard first. Do not write
+over the frozen `outputs/evaluation/rag` artifacts. The allowlist remains
+the same 12 sources; authored question specifications and evaluation
+reports are not indexed. To reproduce the historical benchmark, use its
+frozen source tree instead (see the Phase 3 evaluation).
 
 ```powershell
 python -m pytest tests/test_rag_corpus.py -q
-python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag
-python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag --verify-only
+python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag_v030
+python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag_v030 --verify-only
 ```
 
 All commands are CPU-only, require no models or additional packages, and
@@ -89,9 +99,20 @@ the explicit allowlist and authored references, then regenerate. Stale
 or missing reference anchors fail rather than being silently dropped.
 Different document revisions legitimately produce different hashes.
 
-The next stage uses a pinned lightweight text embedding model and a
-separate document-only Qdrant index. Retrieval reference metrics and a
-simple lexical baseline precede grounded response generation. Citation
-validation will require references to retrieved chunks and exact source
-locations, alongside explicit no-evidence responses. A syntactically valid
-citation does not by itself establish factual entailment.
+After corpus preparation, build and verify the release index separately:
+
+```powershell
+$env:HF_HUB_OFFLINE = "1"
+python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v030 --threads 4 --batch-size 8
+python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v030 --threads 4 --batch-size 8
+python -m scripts.evaluate_document_retrieval --artifact-dir outputs/evaluation/rag_v030 --threads 4 --batch-size 8
+```
+
+The second index build should reuse the embedding cache and insert zero
+new points. The pinned encoder must already be cached; if installation is
+needed, see [document retrieval](rag_retrieval.md). Keep generated artifacts
+under the ignored outputs directory. Point the API at the new release
+directory, with experimental QA disabled for default operation. Report
+any retrieval metrics for the new corpus separately from frozen results.
+A syntactically valid citation does not by itself establish factual
+entailment.

@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from frontend.charts import INDIGO, TEAL, confusion_chart
 from frontend.evaluation_data import (
     METHOD_LABELS,
     load_evaluation_summary,
@@ -48,7 +49,7 @@ with prediction:
         for name, metrics in report.attribute_prediction.items()
     ]
     st.metric("Mean attribute SRCC", number(report.mean_attribute_srcc, precision=4))
-    st.bar_chart(attribute_rows, x="Attribute", y="SRCC", horizontal=True)
+    st.bar_chart(attribute_rows, x="Attribute", y="SRCC", horizontal=True, color=TEAL)
     st.dataframe(attribute_rows, hide_index=True)
 
     st.subheader("Scene classification")
@@ -58,6 +59,10 @@ with prediction:
     c2.metric("Balanced accuracy", number(scene.balanced_accuracy * 100, "%", 2))
     c3.metric("Macro F1", number(scene.macro_f1, precision=4))
     c4.metric("Weighted F1", number(scene.weighted_f1, precision=4))
+    st.altair_chart(
+        confusion_chart(scene.labels, scene.confusion_matrix),
+        use_container_width=True,
+    )
     with st.expander("Confusion matrix — rows are reference scenes"):
         st.dataframe(
             [
@@ -81,7 +86,7 @@ with ranking:
         ("ndcg", "precision", "recall", "mean_aesthetic", "scene_match"),
     )
     rows = rows_at_cutoff(report, k)
-    st.bar_chart(rows, x="method", y=metric)
+    st.bar_chart(rows, x="method", y=metric, color=TEAL)
     st.dataframe(
         [{**row, "Description": METHOD_LABELS[row["method"]]} for row in rows],
         hide_index=True,
@@ -129,7 +134,7 @@ with preferences:
 
 with performance:
     timings = [row.model_dump() for row in report.benchmark_summary]
-    st.bar_chart(timings, x="method", y=["mean_ms", "p95_ms"])
+    st.bar_chart(timings, x="method", y=["mean_ms", "p95_ms"], color=[TEAL, INDIGO])
     st.dataframe(timings, hide_index=True)
     st.caption(
         f"Warm serial in-process benchmark · {report.benchmark_threads} threads · "

@@ -63,6 +63,17 @@ class DocumentAnswersTests(unittest.TestCase):
             "reference_chunk_ids": [self.ranking[0][0]],
         }
 
+    def test_release_case_keeps_retrieval_and_answers_separate(self):
+        from scripts.evaluate_heldout_documents import evaluate_case
+
+        reader = FakeReader(margin=5)
+        row = evaluate_case(self.corpus, self.case, self.ranking, reader)
+        self.assertTrue(row["metrics"]["search_only_contract"])
+        self.assertTrue(row["metrics"]["citation_integrity"])
+        self.assertEqual(row["result"]["short_answer"], "120 seconds")
+        self.assertEqual(reader.seen[0], self.question)
+        self.assertEqual(row["retrieved_chunk_ids"], [r[0] for r in self.ranking])
+
     def test_exact_full_chunks_in_rank_order(self):
         context = full_chunk_context(self.corpus, self.ranking)
         excerpts = source_results(self.corpus, context)

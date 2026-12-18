@@ -9,7 +9,9 @@ observations. [Versioned persistence](visual_metadata_persistence.md),
 [read-only API](visual_metadata_api.md) are implemented. The pinned Qwen text
 adapter, typed generation and [controlled assistant](assistant_api.md) are now
 implemented. [Controlled catalog queries](catalog_queries.md) now provide
-bounded read-only SQL reasoning. Document RAG remains pending.
+bounded read-only SQL reasoning. The separate [document API](document_rag_api.md)
+and [assistant dashboard](assistant_dashboard.md) provide evidence-first search
+and opt-in experimental extractive QA; see the [Phase 3 evaluation](evaluation/phase3_results.md).
 
 ## Design
 

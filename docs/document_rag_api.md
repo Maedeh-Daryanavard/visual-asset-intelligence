@@ -29,39 +29,28 @@ as offline research/benchmark implementations.
 
 ## API registration
 
-In `src/visual_asset_intelligence/main.py`, import the router at module level
-with other API imports, and include it immediately after the existing
-generation router inclusion:
-
-```python
-from visual_asset_intelligence.api.document_rag import router as document_rag_router
-```
-
-```python
-app.include_router(document_rag_router)
-```
-
-Do not replace the rest of the main application or change its lifecycle.
-There are no model loads or database connections at router import.
+The document router is registered in the existing FastAPI application.
+No model loading or database connection occurs at router import.
 
 ## Configuration
 
-Run from the repository root. Document RAG is disabled by default. To enable:
+Run from the repository root after [preparing the release document index](rag_corpus.md).
+Document RAG is disabled by default. To enable source search:
 
 ```powershell
 $env:HF_HOME = "D:\AIModels\huggingface"
 $env:HF_HUB_CACHE = "D:\AIModels\huggingface\hub"
 $env:HF_HUB_OFFLINE = "1"
 $env:VAI_RAG_ENABLED = "1"
-$env:VAI_RAG_EXPERIMENTAL_QA = "1"
-$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag"
+$env:VAI_RAG_EXPERIMENTAL_QA = "0"
+$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag_v030"
 $env:VAI_RAG_THREADS = "4"
 python -m uvicorn visual_asset_intelligence.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-Set experimental QA to 0 for the intended default dashboard configuration.
-Search still works without loading RoBERTa. These environment values are
-server configuration, not request parameters. Config reports configured,
+Set experimental QA to 1 only when explicitly testing the resource-bounded
+reader. The recommended default remains 0. Search does not load RoBERTa.
+These environment values are server configuration, not request parameters. Config reports configured,
 not model readiness. Actual artifacts and cached models are validated at
 query time; missing/stale sources or incomplete storage fail closed.
 
@@ -116,17 +105,19 @@ messages without local paths. Successful responses use no-store.
 With the server running, use another terminal (repository root):
 
 ```powershell
-python -m scripts.check_rag_api --artifact-dir outputs/evaluation/rag --experimental-qa --base-url http://127.0.0.1:8000 --output outputs/evaluation/rag/rag_api_validation.json
+python -m scripts.check_rag_api --artifact-dir outputs/evaluation/rag_v030 --base-url http://127.0.0.1:8000 --output outputs/evaluation/rag_v030/rag_api_validation.json
 ```
 
-Omit --experimental-qa if the server reader is disabled. The smoke check
+Add --experimental-qa only for a server with the experimental reader enabled.
+The smoke check
 verifies the source contract against the actual corpus, includes positive
 and negative development probes, rejects malformed input and checks corpus
 and embedding-cache fingerprints remain unchanged. The two reader quality
 probes are reported separately from successful API execution.
 
-Preserve prior evaluation reports. Do not edit the existing indexed source
-documents (including README) before this validation; edits make the existing
-corpus stale and require a separately rebuilt index. This document is not
-added to the original development corpus. Later final evaluation should
-use new held-out questions and more challenging controls.
+Preserve prior evaluation reports in `outputs/evaluation/rag`. Edits to
+indexed documents make an existing corpus stale, so use the rebuilt release
+index. This guide is not part of the 12-source allowlist. Fresh-question
+results are documented in the [Phase 3 evaluation](evaluation/phase3_results.md).
+Those offline full-chunk reader results do not describe the optional
+split-passage HTTP reader.
