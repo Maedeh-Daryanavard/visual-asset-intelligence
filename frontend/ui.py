@@ -84,3 +84,11 @@ def use_asset_for_aesthetics(asset_id):
 def use_asset_for_recommendation(asset_id):
     st.session_state["pending_recommendation_asset"] = asset_id
     st.switch_page("pages/3_Recommendations.py")
+
+
+def use_asset_for_assistant(asset_id, backend):
+    st.session_state["pending_assistant_asset"] = {
+        "asset_id": asset_id,
+        "backend": backend,
+    }
+    st.switch_page("pages/6_AI_Assistant.py")

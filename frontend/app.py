@@ -92,5 +92,10 @@ with columns[2], st.container(border=True):
     st.write("Explore the published comparative benchmark and limitations.")
     st.page_link("pages/5_Evaluation_Analytics.py", label="View evaluation")
 
+with st.container(border=True):
+    st.markdown("**AI assistant**")
+    st.write("Explore natural-language image tools and document sources.")
+    st.page_link("pages/6_AI_Assistant.py", label="Open AI assistant")
+
 st.divider()
 st.caption("DINOv2 · CLIP · Scene-aware IAQA · PostgreSQL · Qdrant · FastAPI")

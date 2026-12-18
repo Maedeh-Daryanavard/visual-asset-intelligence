@@ -55,7 +55,7 @@ _SPECIAL_RULES = (
     ("aesthetic_results", r"\b(?:aesthetic|aesthetics|beauty score)\b"),
     (
         "visual_metadata",
-        r"\b(?:vlm|captions?|generated visual metadata|"
+        r"\b(?:vlm|captions?|(?:generated )?visual metadata|"
         r"generated descriptions?|visual observations)\b",
     ),
     (

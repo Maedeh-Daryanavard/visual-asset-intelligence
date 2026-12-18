@@ -329,6 +329,9 @@ jobs:
             tests/test_dashboard_evaluation_data.py \
             tests/test_dashboard_storage_selection.py \
             tests/test_dashboard_ui_smoke.py \
+            tests/test_dashboard_assistant_client.py \
+            tests/test_dashboard_assistant_state.py \
+            tests/test_dashboard_assistant_ui.py \
             -v -rs
 
 
