@@ -76,6 +76,7 @@ def run(args):
         "aesthetic_results",
         "visual_metadata",
         "recommend_images",
+        "catalog_query",
     }
     version = previous["aesthetic_model_version"]
     require(

@@ -16,6 +16,11 @@ from visual_asset_intelligence.schemas.agent_tools import (
     VisualSimilarityArgs,
 )
 from visual_asset_intelligence.schemas.asset_browser import AssetSummary
+from visual_asset_intelligence.schemas.catalog_query import (
+    AESTHETIC_OPERATIONS,
+    CatalogQuery,
+    CatalogQueryResult,
+)
 from visual_asset_intelligence.schemas.hybrid_search import HybridSearchRequest
 from visual_asset_intelligence.schemas.recommendation import (
     RecommendationRequest,
@@ -96,6 +101,7 @@ def build_tool_registry(
     visual_search: Callable[[SearchRequest], SearchResponse],
     recommend: Callable[[RecommendationRequest], RecommendationResponse],
     aesthetic_model_version: str,
+    query_catalog: Callable[[CatalogQuery], CatalogQueryResult] | None = None,
 ) -> ToolRegistry:
     """Bind trusted application services, not arbitrary model-chosen callbacks.
 
@@ -237,7 +243,6 @@ def build_tool_registry(
             if row.rank != rank:
                 raise ValueError("Invalid ranking order.")
             prediction_available = row.aesthetic_prediction_available
-
             rows.append(
                 {
                     "asset_id": row.asset_id,
@@ -269,13 +274,33 @@ def build_tool_registry(
             "results": rows,
         }
 
-    return ToolRegistry(
-        {
-            "image_search": image_search,
-            "visual_similarity": visual_similarity,
-            "asset_details": asset_details,
-            "aesthetic_results": aesthetic_results,
-            "visual_metadata": visual_metadata,
-            "recommend_images": recommend_images,
-        }
-    )
+    def catalog_query(args: CatalogQuery):
+        if query_catalog is None:
+            raise ValueError("Catalog query handler is not configured.")
+        result = query_catalog(args)
+        if not isinstance(result, CatalogQueryResult):
+            raise ValueError("Expected validated catalog query evidence.")
+        result = CatalogQueryResult.model_validate(result.model_dump(), strict=True)
+        if result.query != args:
+            raise ValueError("Unexpected catalog query identity.")
+        if args.operation in AESTHETIC_OPERATIONS:
+            if (
+                result.model_name != AESTHETIC_MODEL
+                or result.model_version != aesthetic_model_version
+            ):
+                raise ValueError("Unexpected catalog model provenance.")
+        elif result.model_name is not None or result.model_version is not None:
+            raise ValueError("Unexpected model provenance for catalog counts.")
+        return {"status": "ok", **result.model_dump(mode="json")}
+
+    handlers = {
+        "image_search": image_search,
+        "visual_similarity": visual_similarity,
+        "asset_details": asset_details,
+        "aesthetic_results": aesthetic_results,
+        "visual_metadata": visual_metadata,
+        "recommend_images": recommend_images,
+    }
+    if query_catalog is not None:
+        handlers["catalog_query"] = catalog_query
+    return ToolRegistry(handlers)

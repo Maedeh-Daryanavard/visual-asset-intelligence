@@ -50,6 +50,9 @@ jobs:
             --ignore=tests/test_evaluation_references.py
       # - name: Run tests
       #   run: python -m pytest -v
+      - name: Verify offline catalog routing (no model or SQL)
+        run: |
+          python -m scripts.evaluate_catalog_routing --offline --output outputs/ci/catalog_routing.json
 
   evaluation-tests:
     name: Evaluation Metrics and Reproducibility Tests
@@ -377,7 +380,12 @@ jobs:
             tests/test_recommendation_stats_database.py \
             tests/test_preference_database.py \
             tests/test_visual_metadata_database.py
-
+      - name: Run catalog database reasoning tests
+        run: |
+          python -m pytest \
+            tests/test_catalog_queries.py \
+            tests/test_catalog_database.py \
+            -v -rs
   iaqa-tests:
     name: Aesthetic Intelligence Tests
     runs-on: ubuntu-latest

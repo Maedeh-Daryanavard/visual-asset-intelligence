@@ -98,7 +98,8 @@ not the main application catalog.
 
 ## Remaining work
 
-- Natural-language database reasoning through bounded read-only queries.
+- Bounded read-only database reasoning is now implemented and validated
+  separately; see [catalog queries](catalog_queries.md) for Issue #73 results.
 - Document ingestion, vector retrieval and citation-grounded generation.
 - Conversational dashboard and broader held-out assistant evaluation.
 - Successful real HTTP fallback inference under adequate RAM, end-to-end

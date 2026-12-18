@@ -28,6 +28,7 @@ def valid_call(name="image_search"):
         "aesthetic_results": {"asset_id": ASSET},
         "visual_metadata": {"asset_id": ASSET, "limit": 4},
         "recommend_images": {"query": "mountain", "target_scene": "landscape"},
+        "catalog_query": {"operation": "asset_count"},
     }
     return {"name": name, "arguments": values[name]}
 
@@ -39,7 +40,7 @@ class AgentToolTests(unittest.TestCase):
         }
         self.registry = ToolRegistry(self.handlers)
 
-    def test_all_six_tool_calls_validated_and_dispatched(self):
+    def test_all_seven_tool_calls_validated_and_dispatched(self):
         for name in TOOL_CATALOG:
             with self.subTest(name=name):
                 result = self.registry.execute(valid_call(name))
@@ -67,7 +68,7 @@ class AgentToolTests(unittest.TestCase):
         self.assertEqual(registry.available_names, ("image_search",))
         self.assertEqual([x["name"] for x in registry.describe()], ["image_search"])
         descriptions = registry.describe(available_only=False)
-        self.assertEqual(len(descriptions), 6)
+        self.assertEqual(len(descriptions), 7)
         self.assertEqual(sum(row["available"] for row in descriptions), 1)
         self.assertNotIn("handler", descriptions[0])
 
