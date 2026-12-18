@@ -47,7 +47,11 @@ jobs:
           python -m pytest -v -rs \
             --ignore=tests/test_evaluation_metrics.py \
             --ignore=tests/test_extended_evaluation_metrics.py \
-            --ignore=tests/test_evaluation_references.py
+            --ignore=tests/test_evaluation_references.py \
+            --ignore=tests/test_rag_retrieval.py \
+            --ignore=tests/test_extractive_reader.py \
+            --ignore=tests/test_document_answers.py \
+            --ignore=tests/test_document_rag_api.py
       # - name: Run tests
       #   run: python -m pytest -v
       - name: Verify offline catalog routing (no model or SQL)
@@ -277,7 +281,19 @@ jobs:
             tests/test_personalized_scoring.py \
             tests/test_preference_matching.py \
             tests/test_preference_schemas.py \
-            tests/test_profile_api.py
+            tests/test_profile_api.
+      - name: Run document intelligence and RAG tests
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: |
+          python -m pytest \
+            tests/test_rag_corpus.py \
+            tests/test_rag_retrieval.py \
+            tests/test_grounded_rag.py \
+            tests/test_extractive_reader.py \
+            tests/test_document_answers.py \
+            tests/test_document_rag_api.py \
+            -v -rs
   dashboard-tests:
     name: Dashboard Installation Check
     runs-on: ubuntu-latest
