@@ -281,7 +281,7 @@ jobs:
             tests/test_personalized_scoring.py \
             tests/test_preference_matching.py \
             tests/test_preference_schemas.py \
-            tests/test_profile_api.
+            tests/test_profile_api.py
       - name: Run document intelligence and RAG tests
         env:
           HF_HUB_OFFLINE: "1"
