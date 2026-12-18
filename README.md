@@ -6,7 +6,7 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Phase 3 — v0.3.0: CPU-local vision-language metadata, controlled LLM and database reasoning, evidence-first document retrieval, and an interactive multimodal assistant. See the [Phase 3 evaluation](docs/evaluation/phase3_results.md) for measured results and limitations.
+**Development status:** Phase 3 - v0.3.0: CPU-local vision-language metadata, controlled LLM and database reasoning, evidence-first document retrieval, and an interactive multimodal assistant. See the [Phase 3 evaluation](docs/evaluation/phase3_results.md) for measured results and limitations.
 
 ## Interactive intelligence dashboard
 
