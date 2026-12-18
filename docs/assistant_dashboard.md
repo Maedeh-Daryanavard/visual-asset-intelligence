@@ -43,7 +43,8 @@ preference profile. General free-form answer synthesis is not implemented.
 ## CPU-local startup
 
 Use the previously verified 872-asset evaluation database, vector store and
-model version. Keep the existing document corpus and index unchanged.
+model version. Prepare the separate current release corpus and index using
+[the document setup](rag_corpus.md); preserve the original frozen experiment.
 Start the backend from the repository root in one terminal:
 
 ```powershell
@@ -58,7 +59,7 @@ $env:VAI_ASSISTANT_ROUTING_MODE = "rules"
 $env:VAI_ASSISTANT_AESTHETIC_MODEL_VERSION = $r.aesthetic_model_version
 $env:VAI_RAG_ENABLED = "1"
 $env:VAI_RAG_EXPERIMENTAL_QA = "0"
-$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag"
+$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag_v030"
 $env:VAI_RAG_THREADS = "4"
 $env:OMP_NUM_THREADS = "4"
 $env:MKL_NUM_THREADS = "4"
@@ -93,5 +94,6 @@ smoke test against the local evaluation database is separate.
 
 This dashboard and its backend are intended for trusted local development,
 not authenticated multi-user deployment. Do not expose either service
-publicly. The original RAG source documents are deliberately left unchanged;
-README and documentation corpus refresh are part of final release preparation.
+publicly. The v0.3.0 documentation refresh requires the new release document
+index. See the [Phase 3 evaluation](evaluation/phase3_results.md) for the frozen
+experiment results and reproduction instructions.

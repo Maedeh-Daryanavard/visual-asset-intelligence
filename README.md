@@ -6,16 +6,18 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks.
 
-**Development status:** Phase 2 completed - v0.2.0. Phase 3 is in progress; the generation provider foundation and local VLM metadata pipeline are implemented and locally validated. Local LLM inference, typed generation and confirmation-based tool execution are implemented and locally validated. Bounded natural-language catalog queries are implemented and locally validated. Document RAG and the conversational dashboard remain pending.
+**Development status:** Phase 3 — v0.3.0: CPU-local vision-language metadata, controlled LLM and database reasoning, evidence-first document retrieval, and an interactive multimodal assistant. See the [Phase 3 evaluation](docs/evaluation/phase3_results.md) for measured results and limitations.
 
 ## Interactive intelligence dashboard
 
 The Streamlit workspace includes a live library overview, a paginated asset explorer, five visual, semantic and hybrid search modes, stored and uploaded-image aesthetic analysis, explainable context-aware recommendations, preference profile management, and published evaluation analytics.
 
-See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and usage.
+The AI Assistant offers confirmed image catalog operations and document source search. The shared navy theme keeps controls, image evidence and evaluation charts consistent across the workspaces. See the [dashboard guide](docs/dashboard.md), [assistant setup](docs/assistant_dashboard.md) and [visual design](docs/dashboard_redesign.md).
 
 
-## Interactive Dashboard
+## Earlier dashboard screenshots (v0.2.0)
+
+These screenshots illustrate the previous release; v0.3.0 uses the refreshed shared theme and adds the AI Assistant workspace.
 
 ### Dashboard Overview
 ![Dashboard Overview](docs/images/dashboard-overview-v020.png)
@@ -41,8 +43,9 @@ See the [dashboard guide](docs/dashboard.md) for setup, dataset selection and us
 | Local VLM metadata | Pinned CPU SmolVLM-256M/500M adapters, experimental captions, objects and scene observations, versioned PostgreSQL persistence, resumable extraction and a read-only evidence API |
 | Local LLM and assistant | Pinned CPU Qwen2.5-0.5B, strict typed JSON validation, guarded routing and confirmation-based execution of seven read-only tools |
 | Database reasoning | Six finite catalog operations, parameterized SQLAlchemy SELECT recipes, read-only PostgreSQL transactions and confirmed structured evidence |
+| Document intelligence | Allow-listed Markdown ingestion, versioned chunks and MiniLM embeddings, BM25/dense hybrid retrieval, verified source excerpts and opt-in experimental extractive QA |
 | Data management | Qdrant vector collections, PostgreSQL metadata and prediction history, SQLAlchemy repositories, Alembic migrations |
-| Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles and evaluation |
+| Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles, evaluation and a multimodal AI Assistant |
 | Engineering | Pytest, Ruff, GitHub Actions, Dependabot, Docker builds and container smoke tests |
 
 ## System architecture
@@ -75,6 +78,19 @@ flowchart TD
     V --> W[Versioned generated observations]
     W --> E
     E --> X[Read-only visual metadata API]
+    X --> M
+    M --> AA[Guarded assistant plan and confirmation]
+    AA --> AB[Seven read-only catalog tools]
+    AB --> E
+    AB --> F
+    AC[Allow-listed project documents] --> AD[Chunking and MiniLM embeddings]
+    AD --> AE[(Independent document Qdrant store)]
+    AD --> AF[BM25 and dense hybrid retrieval]
+    AE --> AF
+    AF --> AG[Verified source excerpts]
+    AG --> M
+    AF -. Optional experimental QA .-> AH[Extractive reader and abstention]
+    AH -.-> M
 ```
 
 Uploaded-image queries are supported by visual and hybrid retrieval. Recommendation currently accepts text, indexed-image, and combined indexed-image/text queries. Recommendation uses stored aesthetic predictions rather than running the aesthetic model for every request.
@@ -140,6 +156,31 @@ score?", and "Show the top 3 landscape images by aesthetic score".
 
 See [Controlled catalog queries](docs/catalog_queries.md) for reproduction,
 prediction semantics, safety controls and measured limitations.
+
+## Evidence-first document intelligence (Phase 3)
+
+The document workflow indexes a curated set of project Markdown files with
+deterministic source coordinates, content hashes and pinned MiniLM embeddings.
+Hybrid BM25/dense RRF retrieval returns verified excerpts and source references.
+The default mode does not generate an answer. Experimental extractive QA
+can return an exact cited span or abstain; it is disabled by default.
+
+On the frozen 140-chunk corpus, hybrid retrieval achieved Hit@5 of 0.8333
+on 12 development questions. In a separate 18-question experiment on the
+same documents, the reference was retrieved in the top ten for 10/12
+answerable questions. The offline full-chunk RoBERTa reader answered only
+3/12, all with spans inside the designated anchors, and abstained on all
+six unknown controls. Citation and span integrity passed on all 18 cases.
+These are small, authored engineering evaluations, not estimates of general
+answer accuracy. The deployed optional HTTP reader uses split passages;
+the full-chunk results cannot be attributed to it.
+
+See the [Phase 3 evaluation](docs/evaluation/phase3_results.md),
+[document corpus](docs/rag_corpus.md), [retrieval](docs/rag_retrieval.md)
+and [document API](docs/document_rag_api.md). Current release corpus hashes
+differ from those in the reported frozen experiment. Keep the original
+evaluation artifacts and rebuild the current documents in a separate
+artifact directory.
 
 ## Recommendation methodology
 
@@ -420,6 +461,17 @@ python -m uvicorn visual_asset_intelligence.main:app --host 127.0.0.1 --port 800
 
 Use the [dashboard guide](docs/dashboard.md) for the verification and cleanup steps. The evaluation database and Qdrant collections must already be prepared. Local image files alone do not automatically register assets or generate embeddings.
 
+### Enable the AI Assistant and document search
+
+For the isolated evaluation catalog, use the CPU-local configuration in
+[Assistant dashboard](docs/assistant_dashboard.md). Prepare the current
+release document corpus and index in `outputs/evaluation/rag_v030` as
+described in [Document corpus](docs/rag_corpus.md), then start the backend
+and dashboard from the repository root. Generation, assistant routing
+and document intelligence are opt-in. The recommended assistant mode is
+rules-only routing, with experimental question answering disabled.
+Stop the backend before running standalone index operations.
+
 ## Usage examples
 
 The following CLI examples assume that the required vectors and metadata have been indexed. Replace the sample image paths with your own local assets. Stop the API before running commands that open Qdrant directly.
@@ -517,6 +569,8 @@ Replace `PROFILE_UUID` with the actual stored profile ID. The profile endpoints 
 | POST | `/assistant/plan` | Preview a guarded tool call |
 | POST | `/assistant/execute` | Execute a confirmed server-stored plan once |
 | POST | `/assistant/cancel` | Cancel a pending confirmation |
+| GET | `/rag/config` | Document intelligence configuration and mode flags |
+| POST | `/rag/query` | Verified source search or explicitly enabled experimental QA |
 | POST | `/profiles` | Create preference profile |
 | GET | `/profiles` | List profiles with pagination |
 | GET | `/profiles/{profile_id}` | Retrieve profile |
@@ -610,6 +664,13 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Assistant API](docs/assistant_api.md) | Confirmation lifecycle and local runtime |
 | [LLM and Agent Validation](docs/llm_agent_validation.md) | Measured results, limitations and reproducibility |
 | [Controlled catalog queries](docs/catalog_queries.md) | Natural-language database operations and read-only SQL |
+| [Document corpus](docs/rag_corpus.md) | Allow-listed ingestion, chunk identity and release corpus preparation |
+| [Document retrieval](docs/rag_retrieval.md) | Lexical, dense and hybrid document search |
+| [Document answers](docs/document_answers.md) | Reader experiments and abstention |
+| [Document RAG API](docs/document_rag_api.md) | Verified source search and opt-in experimental QA |
+| [AI Assistant dashboard](docs/assistant_dashboard.md) | Local multimodal UI and confirmation lifecycle |
+| [Dashboard visual refresh](docs/dashboard_redesign.md) | Shared theme and design validation |
+| [Phase 3 evaluation](docs/evaluation/phase3_results.md) | Consolidated measured results, provenance and limitations |
 
 ## Development roadmap
 
@@ -618,7 +679,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | 0 | Software engineering foundation | Completed |
 | 1 | Visual retrieval MVP | Completed - v0.1.0 |
 | 2 | Multimodal intelligence and recommendation | Completed - v0.2.0 |
-| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | In progress - local VLM, LLM and controlled tool API implemented |
+| 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | Implemented and locally evaluated - v0.3.0 |
 | 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Planned |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
 | 6 | Full containerized deployment and Microsoft Azure integration | Planned |
@@ -653,8 +714,11 @@ Phase 2 functional components and evaluation workflows are implemented and relea
 - [x] Real local LLM adapter and controlled tool routing
 - [x] Confirmation-based read-only assistant API
 - [x] Controlled read-only SQL reasoning
-- [ ] Document ingestion and citation-grounded RAG
-- [ ] Grounded assistant integration and comprehensive generation evaluation
+- [x] Deterministic document ingestion, chunking and versioned vector indexing
+- [x] Evidence-first document retrieval with exact source references
+- [x] Opt-in experimental extractive QA and abstention assessment
+- [x] Conversational multimodal assistant dashboard and shared visual theme
+- [x] Consolidated Phase 3 evaluation on recorded local experiments
 
 ## Current limitations
 
@@ -667,7 +731,7 @@ Phase 2 functional components and evaluation workflows are implemented and relea
 - Removing source images does not automatically remove their database metadata or embeddings. Keep PostgreSQL, Qdrant and source files consistent. Dashboard analytics show the published benchmark, not live quality measurements.
 - Generated VLM observations are unreviewed, can be incorrect or truncated, and cover only the local engineering pilot. They do not replace dedicated scene and aesthetic predictions; no human-annotated caption/object accuracy assessment is established.
 - Small local LLMs can produce schema-valid but incorrect values or unsupported prose. Rules and clarification protect tool execution; they do not prove semantic correctness. The HTTP fallback was not validated for successful inference in the recorded run.
-- The assistant is local and single-user, not authenticated or suitable for public deployment. Unrestricted text-to-SQL is intentionally unsupported. Document RAG, conversational answer synthesis, advanced XAI, adaptive ANN–SNN serving and cloud deployment remain planned capabilities.
+- The assistant is local and single-user, not authenticated or suitable for public deployment. Unrestricted text-to-SQL is intentionally unsupported. Document search is supported, but experimental extractive QA answers few of the authored questions and defaults to off. General free-form answer synthesis, advanced XAI, adaptive ANN–SNN serving and cloud deployment remain future capabilities.
 
 ## Author
 

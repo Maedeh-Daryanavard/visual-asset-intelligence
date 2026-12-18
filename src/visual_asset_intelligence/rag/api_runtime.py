@@ -62,7 +62,9 @@ class RagSettings:
         if value not in {str(n) for n in range(1, 9)}:
             raise RagConfigurationError("Invalid RAG thread count.")
         root = Path.cwd()
-        artifact_dir = Path(env.get("VAI_RAG_ARTIFACT_DIR", "outputs/evaluation/rag"))
+        artifact_dir = Path(
+            env.get("VAI_RAG_ARTIFACT_DIR", "outputs/evaluation/rag_v030")
+        )
         return cls(
             enabled == "1",
             enabled == "1" and experimental == "1",

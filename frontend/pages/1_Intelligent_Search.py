@@ -170,7 +170,7 @@ if saved and saved["signature"] == signature and saved["backend"] == client.base
             start=start + 1,
         ):
             with column, st.container(border=True):
-                show_thumbnail(client, result["asset_id"])
+                show_thumbnail(client, result["asset_id"], gallery_key=f"search_{rank}")
                 st.text(f"{rank}. {result['filename']}")
                 score_key = "fusion_score" if hybrid else "score"
                 label = "RRF fusion score" if hybrid else "Cosine similarity"

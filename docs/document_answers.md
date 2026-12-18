@@ -53,9 +53,9 @@ retrieved excerpts remain available. No top-ranked excerpt is silently
 promoted to an answer. Retrieval relevance and answer quality remain distinct.
 
 This makes document lookup usable even when the small readers cannot answer.
-The current stage does not expose a new API. For later dashboard integration,
-document search should be the default, with extractive answering explicitly
-experimental unless a stronger independent evaluation supports it.
+The subsequent document API and dashboard use source search as the default.
+Extractive answering is explicitly experimental; the API uses the split-passage
+reader rather than the offline full-chunk reader.
 
 Only answerable cases contribute to the reference-in-results hit counts.
 Unknown questions may still return related or unrelated excerpts; those
@@ -74,6 +74,12 @@ python -m scripts.evaluate_full_chunk_reader --artifact-dir outputs/evaluation/r
 The report is `outputs/evaluation/rag/full_chunk_reader_evaluation.json`.
 It verifies paired retrieval before scoring the reader. Both older reports
 are preserved. Model quality is not inferred from a successful exit code.
-Do not optimize the margin or hardcode the authored answers. A new held-out
-evaluation with more difficult unanswerable controls is reserved for final
-assistant validation.
+Do not optimize the margin or hardcode the authored answers. The final
+18-case fresh-question experiment has been completed on the frozen corpus:
+10/12 answerable reference hits at ten, 3/12 answerable questions answered
+with spans inside anchors, 6/6 correct control abstentions, and 18/18
+citation/span integrity checks. These are exploratory aggregate results,
+not general semantic answer accuracy. See [Phase 3 evaluation](evaluation/phase3_results.md)
+for provenance and frozen-source reproduction. Current release documentation
+has a separate corpus/index; do not run the historical command directly
+against stale artifacts with changed source files.

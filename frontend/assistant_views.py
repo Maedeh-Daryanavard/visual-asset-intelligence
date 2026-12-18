@@ -51,7 +51,7 @@ def _image_cards(client, rows, key, *, allow_pick):
         ):
             asset_id = row["asset_id"]
             with column, st.container(border=True):
-                show_thumbnail(client, asset_id)
+                show_thumbnail(client, asset_id, gallery_key=f"{key}_{start + offset}")
                 st.text(str(row.get("filename") or "Indexed asset")[:512])
                 for field, label in (
                     ("similarity_score", "Similarity"),
@@ -199,7 +199,7 @@ def render_turn(client, turn: Turn, index, *, show_images, allow_pick):
             with st.expander("Explicit request context"):
                 st.json(turn.context, expanded=False)
     with st.chat_message("assistant"):
-        st.write(STATUS_LABELS[turn.status])
+        st.markdown(f"**{STATUS_LABELS[turn.status]}**")
         if turn.plan is not None:
             st.text(turn.plan.reason)
             st.caption(f"Routing source: {turn.plan.source}")

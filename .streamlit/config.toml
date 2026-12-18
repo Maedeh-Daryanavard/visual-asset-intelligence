@@ -1,0 +1,8 @@
+# Native Streamlit dark theme: applies to every page, widget and data table.
+[theme]
+base = "dark"
+primaryColor = "#66D9CF"
+backgroundColor = "#10243A"
+secondaryBackgroundColor = "#19354E"
+textColor = "#F3F7FC"
+font = "sans serif"

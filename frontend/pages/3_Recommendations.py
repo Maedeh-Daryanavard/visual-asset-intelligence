@@ -5,6 +5,7 @@ from time import perf_counter
 import streamlit as st
 
 from frontend.api_client import ApiError
+from frontend.charts import TEAL
 from frontend.preference_widgets import preference_inputs
 from frontend.recommendation_payloads import (
     build_profile_payload,
@@ -261,7 +262,9 @@ if saved and saved["signature"] == identity and saved["backend"] == client.base_
         with st.container(border=True):
             image, details = st.columns([1, 3])
             with image:
-                show_thumbnail(client, result["asset_id"])
+                show_thumbnail(
+                    client, result["asset_id"], gallery_key=f"rec_{result['rank']}"
+                )
                 if st.button(
                     "Aesthetic details", key=f"rec_asset_detail_{result['asset_id']}"
                 ):
@@ -286,7 +289,13 @@ if saved and saved["signature"] == identity and saved["backend"] == client.base_
                     {"criterion": key, "contribution": value}
                     for key, value in result["contributions"].items()
                 ]
-                st.bar_chart(contributions, x="criterion", y="contribution")
+                st.bar_chart(
+                    contributions,
+                    x="criterion",
+                    y="contribution",
+                    horizontal=True,
+                    color=TEAL,
+                )
                 with st.expander("Why this result?"):
                     for reason in result["explanation"]:
                         st.write(reason)

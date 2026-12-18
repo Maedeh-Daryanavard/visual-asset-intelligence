@@ -92,20 +92,26 @@ for start in range(0, len(assets), 4):
     columns = st.columns(4)
     for column, asset in zip(columns, assets[start : start + 4], strict=False):
         with column, st.container(border=True):
-            show_thumbnail(client, asset["asset_id"])
+            show_thumbnail(client, asset["asset_id"], gallery_key=asset["asset_id"])
             st.text(asset["filename"])
             st.caption(
                 f"{asset['width']} × {asset['height']} · {asset['image_format']}"
             )
             st.caption(f"{asset['file_size_bytes'] / 1024:,.1f} KiB")
-            if st.button("Use in search", key=f"pick_{asset['asset_id']}"):
-                use_asset_for_search(asset["asset_id"])
-            if st.button("Aesthetic analysis", key=f"iaqa_{asset['asset_id']}"):
-                use_asset_for_aesthetics(asset["asset_id"])
-            if st.button("Recommend", key=f"rec_{asset['asset_id']}"):
-                use_asset_for_recommendation(asset["asset_id"])
-            if st.button("Ask assistant", key=f"ask_{asset['asset_id']}"):
+            if st.button(
+                "Ask assistant",
+                key=f"ask_{asset['asset_id']}",
+                type="primary",
+                use_container_width=True,
+            ):
                 use_asset_for_assistant(asset["asset_id"], client.base_url)
+            with st.expander("Analyze or search"):
+                if st.button("Use in search", key=f"pick_{asset['asset_id']}"):
+                    use_asset_for_search(asset["asset_id"])
+                if st.button("Aesthetic analysis", key=f"iaqa_{asset['asset_id']}"):
+                    use_asset_for_aesthetics(asset["asset_id"])
+                if st.button("Recommend", key=f"rec_{asset['asset_id']}"):
+                    use_asset_for_recommendation(asset["asset_id"])
             with st.expander("Metadata"):
                 st.json(asset)
 

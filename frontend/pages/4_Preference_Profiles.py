@@ -54,28 +54,30 @@ selected_id = st.selectbox(
 )
 current = profiles.get(selected_id)
 prefix = f"profile_{selected_id}_{current['updated_at']}" if current else "profile_new"
-name = st.text_input(
-    "Profile name",
-    value=current["name"] if current else "",
-    max_chars=100,
-    key=f"{prefix}_name",
-)
-preferences = preference_inputs(prefix, current["preferences"] if current else None)
-label = "Update profile" if current else "Create profile"
-if st.button(label, type="primary"):
-    try:
-        payload = build_profile_payload(name, preferences)
-        if current:
-            result = client.put(f"/profiles/{selected_id}", payload)
-            message = f"Updated profile: {result['name']}"
-        else:
-            result = client.post("/profiles", payload)
-            message = f"Created profile: {result['name']}"
-        # Do not edit widget state after it has been instantiated.
-        st.session_state["profile_notice"] = message
-        st.rerun()
-    except (ValueError, ApiError) as exc:
-        st.error(str(exc))
+with st.container(border=True):
+    st.subheader("Edit profile" if current else "New profile")
+    name = st.text_input(
+        "Profile name",
+        value=current["name"] if current else "",
+        max_chars=100,
+        key=f"{prefix}_name",
+    )
+    preferences = preference_inputs(prefix, current["preferences"] if current else None)
+    label = "Update profile" if current else "Create profile"
+    if st.button(label, type="primary"):
+        try:
+            payload = build_profile_payload(name, preferences)
+            if current:
+                result = client.put(f"/profiles/{selected_id}", payload)
+                message = f"Updated profile: {result['name']}"
+            else:
+                result = client.post("/profiles", payload)
+                message = f"Created profile: {result['name']}"
+            # Do not edit widget state after it has been instantiated.
+            st.session_state["profile_notice"] = message
+            st.rerun()
+        except (ValueError, ApiError) as exc:
+            st.error(str(exc))
 
 if current:
     with st.expander("Stored profile metadata"):

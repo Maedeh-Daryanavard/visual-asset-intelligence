@@ -1,5 +1,7 @@
 """Common layout and image rendering for the dashboard."""
 
+from pathlib import Path
+
 import streamlit as st
 
 from frontend.api_client import ApiClient, ApiError
@@ -8,27 +10,20 @@ from frontend.search_payloads import MODES
 FORMATS = ("Any", "JPEG", "PNG", "WEBP", "BMP")
 ORIENTATIONS = ("Any", "landscape", "portrait", "square")
 
-STYLE = """
-<style>
-.block-container {max-width: 1440px; padding-top: 2rem; padding-bottom: 3rem;}
-[data-testid="stMetric"] {
-    border: 1px solid rgba(128,128,128,.25);
-    border-radius: .65rem;
-    padding: .8rem 1rem;
-}
-</style>
-"""
+STYLE = Path(__file__).with_name("theme.css").read_text(encoding="utf-8")
 
 
-def init_page(title, subtitle, icon):
+def init_page(title, subtitle, icon, *, home=False):
     st.set_page_config(
         page_title=f"{title} | Visual Asset Intelligence",
         page_icon=icon,
         layout="wide",
     )
-    st.markdown(STYLE, unsafe_allow_html=True)
-    st.title(title)
-    st.caption(subtitle)
+    # Only the bundled stylesheet is injected; never interpolate API or user data.
+    st.markdown(f"<style>{STYLE}</style>", unsafe_allow_html=True)
+    if not home:
+        st.title(title)
+        st.caption(subtitle)
 
 
 def get_client():
@@ -46,11 +41,18 @@ def thumbnail_bytes(base_url, asset_id):
     return ApiClient(base_url).thumbnail(asset_id)
 
 
-def show_thumbnail(client, asset_id):
+def show_thumbnail(client, asset_id, *, gallery_key=None):
+    """Render a full image; keyed gallery previews receive consistent dimensions."""
+    if gallery_key is not None:
+        with st.container(key=f"vai_gallery_{gallery_key}"):
+            _show_thumbnail(client, asset_id)
+    else:
+        _show_thumbnail(client, asset_id)
+
+
+def _show_thumbnail(client, asset_id):
     try:
-        st.image(
-            thumbnail_bytes(client.base_url, asset_id),
-        )
+        st.image(thumbnail_bytes(client.base_url, asset_id))
     except ApiError:
         st.caption("Preview unavailable")
 
