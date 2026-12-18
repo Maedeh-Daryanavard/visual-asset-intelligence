@@ -1,0 +1,16 @@
+{
+  "sources": [
+    "README.md",
+    "docs/assistant_api.md",
+    "docs/catalog_queries.md",
+    "docs/dashboard.md",
+    "docs/generation_architecture.md",
+    "docs/incremental_visual_metadata.md",
+    "docs/llm_agent_validation.md",
+    "docs/local_llm_pilot.md",
+    "docs/typed_structured_generation.md",
+    "docs/visual_metadata.md",
+    "docs/visual_metadata_api.md",
+    "docs/visual_metadata_persistence.md"
+  ]
+}

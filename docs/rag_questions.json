@@ -1,0 +1,88 @@
+{
+  "questions": [
+    {
+      "id": "approval-expiry",
+      "question": "How long is an unconfirmed assistant plan valid?",
+      "source": "docs/assistant_api.md",
+      "anchor": "expire after 120 seconds"
+    },
+    {
+      "id": "sql-timeout",
+      "question": "What is the maximum execution time configured for a catalog SQL statement?",
+      "source": "docs/catalog_queries.md",
+      "anchor": "statement timeout 15s"
+    },
+    {
+      "id": "sql-ranking-limit",
+      "question": "What range of result sizes can I request in a catalog aesthetic ranking?",
+      "source": "docs/catalog_queries.md",
+      "anchor": "ranking limits are bounded to 1–10"
+    },
+    {
+      "id": "sql-coverage",
+      "question": "Do rejected visual descriptions count as eligible metadata coverage?",
+      "source": "docs/catalog_queries.md",
+      "anchor": "Rejected observations do not count as eligible metadata."
+    },
+    {
+      "id": "assistant-resources",
+      "question": "How much free RAM is required before the local assistant starts Qwen routing?",
+      "source": "docs/assistant_api.md",
+      "anchor": "RAM (4.5 GiB) before generation"
+    },
+    {
+      "id": "vlm-persistence",
+      "question": "What is the initial human review status of a newly imported visual observation?",
+      "source": "docs/visual_metadata_persistence.md",
+      "anchor": "Initially `unreviewed` review status"
+    },
+    {
+      "id": "qwen-pilot-format",
+      "question": "How did strict parsing perform on the original Qwen JSON pilot?",
+      "source": "docs/llm_agent_validation.md",
+      "anchor": "zero of four JSON cases accepted by the strict parser"
+    },
+    {
+      "id": "typed-semantics",
+      "question": "Does a valid structured response guarantee the facts in it are correct?",
+      "source": "docs/typed_structured_generation.md",
+      "anchor": "A schema-valid object can still contain incorrect or unsupported facts"
+    },
+    {
+      "id": "dashboard-concurrency",
+      "question": "What should I avoid doing while the backend owns the local Qdrant storage?",
+      "source": "docs/dashboard.md",
+      "anchor": "Do not rerun indexing or inference while the server owns that Qdrant"
+    },
+    {
+      "id": "generation-input",
+      "question": "What upper bound on decoded image pixel count does the generation architecture enforce?",
+      "source": "docs/generation_architecture.md",
+      "anchor": "25 MiB and 25 million pixels"
+    },
+    {
+      "id": "vlm-pilot-coverage",
+      "question": "What cached asset count was expected after importing five more visual observations?",
+      "source": "docs/incremental_visual_metadata.md",
+      "anchor": "A subsequent plan should show fifteen cached."
+    },
+    {
+      "id": "local-pilot-device",
+      "question": "Which precision and hardware were used for the local Qwen CPU pilot?",
+      "source": "docs/local_llm_pilot.md",
+      "anchor": "CPU, float32, four threads"
+    },
+    {
+      "id": "unknown-weather",
+      "question": "What was the outdoor temperature in Groningen at noon on 7 April 2024?",
+      "source": null,
+      "anchor": null
+    },
+    {
+      "id": "unknown-finance",
+      "question": "What is the project's paid cloud production hosting invoice for May 2028?",
+      "source": null,
+      "anchor": null
+    }
+  ]
+}
