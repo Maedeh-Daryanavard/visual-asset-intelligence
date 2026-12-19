@@ -51,7 +51,7 @@ database = [
 ]
 iaqa = [
     "timm>=1.0.19,<2.0",
-    "albumentations>=1.4.12,<2.0",
+    "albumentations>=1.4.12,<3.0",
     "opencv-python-headless>=4.12.0.88,<5.0",
 ]
 evaluation = [
