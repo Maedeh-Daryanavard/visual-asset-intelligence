@@ -1,0 +1,10 @@
+{
+  "preference_targets": {
+    "ColorHarmony": 1.0,
+    "Symmetry": 0.1
+  },
+  "preference_importance": {
+    "ColorHarmony": 0.5,
+    "Symmetry": 1.0
+  }
+}
