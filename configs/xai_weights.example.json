@@ -1,0 +1,8 @@
+{
+  "weights": {
+    "retrieval": 0.25,
+    "aesthetic": 0.55,
+    "context": 0.10,
+    "preference": 0.10
+  }
+}
