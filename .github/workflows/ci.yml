@@ -90,6 +90,10 @@ jobs:
             tests/test_xai_attribution.py \
             tests/test_xai_shap.py \
             tests/test_xai_visual_lime.py \
+            tests/test_xai_counterfactual.py \
+            tests/test_xai_evaluation.py \
+            tests/test_xai_visual_evaluation.py \
+            tests/test_xai_reporting.py \
             -v -rs
 
   docker-build:
