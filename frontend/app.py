@@ -105,6 +105,13 @@ tiles = (
         ":material/tune:",
     ),
     (
+        "xai",
+        "Explainable AI",
+        "Inspect ranking decisions, what-if scenarios and visual evidence.",
+        "pages/7_Explainable_AI.py",
+        ":material/insights:",
+    ),
+    (
         "analytics",
         "Evaluation Analytics",
         "Explore comparative benchmarks and efficiency.",

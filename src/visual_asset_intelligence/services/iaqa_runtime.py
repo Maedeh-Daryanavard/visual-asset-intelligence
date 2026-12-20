@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from threading import Lock
 
 from visual_asset_intelligence.core.config import get_settings
@@ -63,3 +64,18 @@ def predict_aesthetics(image_path):
 
 def is_model_loaded():
     return _service is not None
+
+
+class IAQABusyError(RuntimeError):
+    """The process already owns the shared inference slot."""
+
+
+@contextmanager
+def exclusive_iaqa_predictor():
+    """Share the existing IAQA model and serialize a bounded explanation run."""
+    if not _inference_lock.acquire(blocking=False):
+        raise IAQABusyError("IAQA inference is busy.")
+    try:
+        yield get_iaqa_service().predictor
+    finally:
+        _inference_lock.release()

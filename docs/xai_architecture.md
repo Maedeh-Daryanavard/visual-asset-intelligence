@@ -6,14 +6,14 @@ Phase 4 extends the stable v0.3.0 recommendation system without altering its
 trained IAQA weights or ranking function. Explanation targets are deliberately
 separate:
 
-| Target | Evidence or proposed method | Scope |
+| Target | Evidence or method | Scope |
 | --- | --- | --- |
 | Realized recommendation score | Exact additive decomposition (implemented) | Returned candidates and realized effective weights |
 | Personalization | Exact decomposition of preference similarity (implemented) | Active preferences and recorded available attributes |
 | Pairwise ranking | Signed contribution differences (implemented) | Two returned candidates from the same response |
-| Reference-relative ranking attribution | SHAP/Shapley comparison (planned) | Explicit baseline/reference and fixed availability policy |
-| Specialist IAQA predictions | Image/superpixel perturbations, LIME and visual attribution (planned) | Pinned checkpoint, preprocessing, target and scene input |
-| What-if analysis | Controlled reranking or model input substitutions (planned) | Explicit intervention on fixed candidate pool or a single model input |
+| Reference-relative ranking attribution | SHAP/Shapley comparison (implemented) | Explicit baseline/reference and fixed availability policy |
+| Specialist IAQA predictions | Image/superpixel perturbations, LIME and visual attribution (implemented) | Pinned checkpoint, preprocessing, target and scene input |
+| What-if analysis | Controlled reranking and normalized feature substitutions (implemented) | Explicit intervention on fixed candidate pool or a single model input |
 
 A prediction explanation is not causal evidence about human aesthetics.
 Neither a predicted attribute nor a generated visual caption is a human
@@ -30,16 +30,25 @@ flowchart TD
     D --> E["Exact score + attribute decomposition"]
     E --> F["Pairwise comparison + versioned JSON evidence"]
     F --> G["CLI (implemented)"]
-    F -.-> H["XAI API and dashboard (planned)"]
-    C -.-> I["Reference-relative SHAP / What-if (planned)"]
-    J["Pinned IAQA checkpoint + image + scene"] -.-> K["Image attribution / LIME (planned)"]
+    F --> H["Bounded read-only XAI API"]
+    C --> I["Reference-relative SHAP / What-if"]
+    I --> H
+    J["Pinned IAQA checkpoint + registered image + stored scene"] --> K["Opt-in fixed-scene visual LIME"]
+    K --> H
+    H --> L["Interactive XAI dashboard"]
+    C -. Selected rank and recorded evidence .-> L
+    J -. Selected asset and model version .-> L
 ```
 
-The `xai` package has no database, vector-store, model, plotting or web
-dependency beyond the existing Pydantic response schemas and pure ranking
-functions. It receives a recorded result, never reranks the library, and
-does not persist explanations in PostgreSQL. APIs, the frontend, the
-recommendation engine, and the published model versions are unchanged.
+The numerical ranking XAI modules have no database, vector-store, model,
+plotting or web dependency beyond the existing Pydantic response schemas
+and pure ranking functions. They receive a recorded result, never rerank
+the full library, and do not persist explanations in PostgreSQL.
+The API and dashboard reuse these modules. The separate optional visual
+runtime reads a registered image and stored prediction, checks the pinned
+checkpoint and original score parity, and shares the IAQA inference lock.
+The original recommendation engine and model weights are unchanged.
+See the [XAI API](xai_api.md) and [dashboard](xai_dashboard.md).
 
 Outputs use method `exact_additive_ranking_v1`, schema version 1 and
 absolute numerical tolerance 1e-8. CLI reports record SHA-256 of the exact
@@ -145,13 +154,15 @@ missing data, policy behavior, ties, invalid evidence, and no mutation.
 Real-image results should be audited separately on the evaluation database
 using the existing API. These audits do not test causal explanation quality.
 
-Later work must fix an explicit reference distribution for SHAP, record
-model checkpoint and preprocessing identity for visual explanations, use
-bounded CPU pilots and deterministic seeds, and report fidelity, sensitivity,
-stability and latency separately. Explanation methods should never present
+The implemented SHAP method fixes the empirical reference distribution, and
+visual explanations record the checkpoint, source identity and fixed scene.
+Bounded CPU pilots and deterministic seeds support separate evaluation of
+fidelity, sensitivity, stability and latency. Explanation methods should never present
 a heatmap as ground truth. Counterfactual outputs must identify changed
-inputs and what was held constant. New packages and model inference remain
-optional, with no change to default application startup.
+inputs and what was held constant. Optional XAI and model inference dependencies remain unnecessary for
+default ranking explanation startup; visual inference is opt-in. The
+[offline evaluation report](evaluation/xai/report.md) documents the measured
+limits of these methods.
 
 This document is intentionally outside the v0.3.0 RAG source allowlist.
 Adding it does not regenerate the frozen or release RAG corpora.

@@ -342,6 +342,18 @@ jobs:
             tests/test_dashboard_design.py \
             -v -rs
 
+      - name: Run XAI HTTP and dashboard integration tests without models
+        env:
+          VAI_XAI_VISUAL_ENABLED: "0"
+          HF_HUB_OFFLINE: "1"
+        run: |
+          python -m pytest \
+            tests/test_xai_api.py \
+            tests/test_xai_visual_api.py \
+            tests/test_xai_dashboard.py \
+            tests/test_xai_navigation.py \
+            -v -rs
+
 
   database-tests:
     name: PostgreSQL Integration Tests
