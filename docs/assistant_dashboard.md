@@ -59,7 +59,7 @@ $env:VAI_ASSISTANT_ROUTING_MODE = "rules"
 $env:VAI_ASSISTANT_AESTHETIC_MODEL_VERSION = $r.aesthetic_model_version
 $env:VAI_RAG_ENABLED = "1"
 $env:VAI_RAG_EXPERIMENTAL_QA = "0"
-$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag_v030"
+$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag_v040"
 $env:VAI_RAG_THREADS = "4"
 $env:OMP_NUM_THREADS = "4"
 $env:MKL_NUM_THREADS = "4"
@@ -94,6 +94,6 @@ smoke test against the local evaluation database is separate.
 
 This dashboard and its backend are intended for trusted local development,
 not authenticated multi-user deployment. Do not expose either service
-publicly. The v0.3.0 documentation refresh requires the new release document
+publicly. The v0.4.0 documentation refresh requires its own document
 index. See the [Phase 3 evaluation](evaluation/phase3_results.md) for the frozen
 experiment results and reproduction instructions.

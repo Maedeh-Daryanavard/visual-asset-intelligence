@@ -32,7 +32,7 @@ class RagReleaseSettingsTests(unittest.TestCase):
         default = runtime.RagSettings.from_env({})
         self.assertFalse(default.enabled)
         self.assertFalse(default.experimental_qa_enabled)
-        self.assertEqual(default.artifact_dir, Path("outputs/evaluation/rag_v030"))
+        self.assertEqual(default.artifact_dir, Path("outputs/evaluation/rag_v040"))
         configured = runtime.RagSettings.from_env(
             {**ENABLED, "VAI_RAG_ARTIFACT_DIR": "outputs/custom_documents"}
         )

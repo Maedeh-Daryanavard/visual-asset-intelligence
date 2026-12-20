@@ -29,12 +29,12 @@ using stale text.
 
 The corpus hash, encoder contract and ordered chunk IDs determine the index
 identity. A verified float32 NumPy embedding cache and its manifest are stored
-under `outputs/evaluation/rag_v030/indexes/<index_sha256>/`. The file hash and
+under `outputs/evaluation/rag_v040/indexes/<index_sha256>/`. The file hash and
 embedding invariants are checked on reuse. A partial or corrupt cache is
 rejected; there is no automatic deletion or replacement.
 
 Document points live in the independent local Qdrant store
-`outputs/evaluation/rag_v030/document_vector_store`, in collections named
+`outputs/evaluation/rag_v040/document_vector_store`, in collections named
 `rag_docs_<index_sha256>`. Point IDs are deterministic UUIDs derived from
 chunk IDs. Payloads contain only the chunk ID and index identity; source text
 and line references are resolved through the verified corpus. Existing points
@@ -69,14 +69,14 @@ does not measure generated answer accuracy or citation entailment.
 From the repository root, after [preparing the current release corpus](rag_corpus.md):
 the commands below use the new release artifact directory. Historical
 metrics were measured in `outputs/evaluation/rag` against the frozen
-source revision; do not overwrite those artifacts. The download flag is
+source revision; also preserve the v0.3.0 index in `outputs/evaluation/rag_v030`. The download flag is
 only for a missing cached model; otherwise omit it and run offline.
 
 ```powershell
-python -m scripts.evaluate_document_retrieval --artifact-dir outputs/evaluation/rag_v030 --lexical-only
-python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v030 --allow-download
-python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v030
-python -m scripts.evaluate_document_retrieval --artifact-dir outputs/evaluation/rag_v030
+python -m scripts.evaluate_document_retrieval --artifact-dir outputs/evaluation/rag_v040 --lexical-only
+python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v040 --allow-download
+python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v040
+python -m scripts.evaluate_document_retrieval --artifact-dir outputs/evaluation/rag_v040
 ```
 
 All generated artifacts remain under the ignored outputs directory. Keep the

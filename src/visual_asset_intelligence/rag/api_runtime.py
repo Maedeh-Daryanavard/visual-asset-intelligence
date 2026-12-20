@@ -63,7 +63,7 @@ class RagSettings:
             raise RagConfigurationError("Invalid RAG thread count.")
         root = Path.cwd()
         artifact_dir = Path(
-            env.get("VAI_RAG_ARTIFACT_DIR", "outputs/evaluation/rag_v030")
+            env.get("VAI_RAG_ARTIFACT_DIR", "outputs/evaluation/rag_v040")
         )
         return cls(
             enabled == "1",
