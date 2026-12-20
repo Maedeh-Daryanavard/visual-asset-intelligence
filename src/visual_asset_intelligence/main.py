@@ -18,6 +18,7 @@ from visual_asset_intelligence.api.generation import router as generation_router
 from visual_asset_intelligence.api.visual_metadata import (
     router as visual_metadata_router,
 )
+from visual_asset_intelligence.api.xai import router as xai_router
 
 APP_VERSION = version("visual-asset-intelligence")
 logger = logging.getLogger(__name__)
@@ -126,6 +127,7 @@ app.include_router(generation_router)
 app.include_router(document_rag_router)
 app.include_router(assistant_router)
 app.include_router(visual_metadata_router)
+app.include_router(xai_router)
 
 
 @app.get("/")

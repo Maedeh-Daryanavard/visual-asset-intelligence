@@ -117,7 +117,8 @@ and goal feasibility/boundary evidence. Output does not overwrite input files.
 Tests cover exact baseline parity, production ranking agreement, missing data,
 new exclusions, context activation, attribute interventions, no mutation,
 unobserved candidates, tie-breaks, found/unreachable/already satisfied goals and
-artifact provenance. Interactive dashboard integration follows in #91.
+artifact provenance. The [XAI API](xai_api.md) and [interactive dashboard](xai_dashboard.md)
+expose these same conditional operations without changing the catalog.
 ## Initial Validation on Recorded AADB Recommendations
 
 Counterfactual analysis was validated using standard and

@@ -8,7 +8,7 @@ The project extends doctoral research in image aesthetic quality assessment and 
 
 **Latest stable release:** v0.3.0 — Phases 0–3 completed.
 
-**Current development:** Phase 4 — Explainable AI & Counterfactual Analysis (in progress). Exact ranking and preference attribution, reference-relative SHAP, fixed-scene visual LIME, what-if/counterfactual ranking, and comprehensive offline XAI evaluation are implemented and locally validated. XAI API/dashboard integration and release v0.4.0 remain pending.
+**Current development:** Phase 4 — Explainable AI & Counterfactual Analysis (in progress). Exact ranking and preference attribution, reference-relative SHAP, fixed-scene visual LIME, what-if/counterfactual ranking, and comprehensive offline XAI evaluation are implemented and locally validated. Read-only XAI API routes, interactive dashboard explanations and cross-page navigation are implemented and locally checked. Final integrated validation and release v0.4.0 remain pending.
 
 - [Recommendation evaluation (Phase 2)](docs/evaluation/results.md)
 - [Multimodal assistant evaluation (Phase 3)](docs/evaluation/phase3_results.md)
@@ -18,7 +18,7 @@ The project extends doctoral research in image aesthetic quality assessment and 
 
 The Streamlit workspace includes a live library overview, a paginated asset explorer, five visual, semantic and hybrid search modes, stored and uploaded-image aesthetic analysis, explainable context-aware recommendations, preference profile management, and published evaluation analytics.
 
-The AI Assistant offers confirmed image catalog operations and document source search. The shared navy theme keeps controls, image evidence and evaluation charts consistent across the workspaces. See the [dashboard guide](docs/dashboard.md), [assistant setup](docs/assistant_dashboard.md) and [visual design](docs/dashboard_redesign.md). Advanced Phase 4 explanations currently run through offline CLI workflows; dedicated XAI REST endpoints and interactive dashboard controls are planned next.
+The AI Assistant offers confirmed image catalog operations and document source search. The shared navy theme keeps controls, image evidence and evaluation charts consistent across the workspaces. See the [dashboard guide](docs/dashboard.md), [assistant setup](docs/assistant_dashboard.md) and [visual design](docs/dashboard_redesign.md). The Explainable AI workspace provides ranking attribution, reference-relative SHAP, interactive what-if and counterfactual analysis, and opt-in visual LIME for stored predictions. Recommendations and Aesthetic Intelligence can open it with the selected rank or pinned asset/model version. See the [XAI dashboard guide](docs/xai_dashboard.md).
 
 
 ## Earlier dashboard screenshots (v0.2.0)
@@ -56,7 +56,8 @@ These screenshots illustrate the previous release; v0.3.0 uses the refreshed sha
 | Counterfactual analysis | Read-only what-if reranking and bounded single-feature grid search, with explicit found, already-satisfied and unreachable outcomes |
 | XAI evaluation and reporting | Numerical replay, stratified visual evaluation, deletion/insertion controls, prediction caching, evidence integrity checks and aggregate reports |
 | Data management | Qdrant vector collections, PostgreSQL metadata and prediction history, SQLAlchemy repositories, Alembic migrations |
-| Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles, evaluation and a multimodal AI Assistant |
+| XAI service integration | Bounded read-only ranking and visual explanation endpoints; explicit execution, auditable recorded-response identity and direct navigation from recommendations and stored predictions |
+| Application interfaces | FastAPI, Swagger UI, CLI tools, multipage Streamlit dashboard with asset exploration, multimodal search, aesthetics, recommendations, profiles, evaluation, AI Assistant and Explainable AI |
 | Engineering | Pytest, Ruff, GitHub Actions, Dependabot, Docker builds and container smoke tests |
 
 ## System architecture
@@ -102,7 +103,7 @@ flowchart TD
     AG --> M
     AF -. Optional experimental QA .-> AH[Extractive reader and abstention]
     AH -.-> M
-    I --> XA[Offline exact ranking attribution]
+    I --> XA[Recorded-response exact ranking attribution]
     XA --> XS[Reference-relative SHAP]
     XA --> XC[Counterfactual and what-if replay]
     B --> XV[Local visual LIME]
@@ -111,9 +112,16 @@ flowchart TD
     XS --> XE
     XC --> XE
     XV --> XE
+    XA --> XF[Bounded XAI REST API]
+    XS --> XF
+    XC --> XF
+    XV -->|Opt-in catalog prediction and parity| XF
+    XF --> XG[Interactive XAI workspace]
+    I -. Selected rank and evidence .-> XG
+    L -. Stored asset and checkpoint .-> XG
 ```
 
-Uploaded-image queries are supported by visual and hybrid retrieval. Recommendation currently accepts text, indexed-image, and combined indexed-image/text queries. Recommendation uses stored aesthetic predictions rather than running the aesthetic model for every request. Phase 4 ranking XAI consumes recorded recommendation responses, while visual LIME explicitly invokes the specialist IAQA model on perturbed images and fixes the original predicted scene. These offline workflows do not change production ranking, database records, or checkpoint weights.
+Uploaded-image queries are supported by visual and hybrid retrieval. Recommendation currently accepts text, indexed-image, and combined indexed-image/text queries. Recommendation uses stored aesthetic predictions rather than running the aesthetic model for every request. Phase 4 ranking XAI consumes recorded recommendation responses, while visual LIME explicitly invokes the specialist IAQA model on perturbed images and fixes the original predicted scene. The offline and interactive XAI workflows do not change production ranking, database records, or checkpoint weights. Visual LIME is enabled separately and checks the original prediction against the pinned checkpoint before perturbation.
 
 ## Local vision-language metadata (Phase 3)
 
@@ -242,6 +250,29 @@ The explainability layer implements four complementary methods. They answer diff
 | Counterfactual analysis | How hypothetical input or policy changes affect returned ranks | Replays ranking under temporary scenarios and finds the first sufficient single-feature change on a normalized 0.001 grid |
 
 SHAP and LIME are implemented locally using the ranking primitives and NumPy; the external Python SHAP and LIME packages are not required. scikit-image provides SLIC segmentation. Visual explanation coefficients describe model responses to perturbations, not causal human aesthetic judgments. Counterfactuals are conditional numerical scenarios, not physical image edits or full-catalog rank guarantees.
+
+### Interactive XAI and live API validation
+
+The Explainable AI workspace reuses the full recorded recommendation response
+from the current backend or accepts an explicit JSON upload. It verifies
+evidence identity and displays numerical contributions, compatible reference
+sets and conditional rank changes. A selected registered asset with a pinned
+aesthetic model version can be passed directly from Recommendations or
+Aesthetic Intelligence. Changing a displayed LIME target reuses the shared
+perturbation predictions; navigation never starts an explanation automatically.
+
+The ranking HTTP validation exercised both recorded recommendation responses
+and all four operations, including invalid or tampered evidence. The separate
+visual HTTP probe used one registered image with 128 model calls on CPU and
+returned all twelve outputs with prediction parity checks and unchanged catalog
+counts. Measured elapsed time was 52.68 s. Held-out weighted R² was 0.8210 for
+overall score, 0.8047 for ColorHarmony and 0.7268 for Symmetry. These are local
+surrogate fidelity measurements for one engineering probe, not original IAQA
+accuracy or a representative evaluation.
+
+See the [XAI API contract](docs/xai_api.md) and
+[interactive XAI dashboard](docs/xai_dashboard.md) for request bounds,
+configuration, navigation and verification.
 
 ### Comprehensive XAI evaluation
 
@@ -524,6 +555,28 @@ python -m uvicorn visual_asset_intelligence.main:app --host 127.0.0.1 --port 800
 
 Use the [dashboard guide](docs/dashboard.md) for the verification and cleanup steps. The evaluation database and Qdrant collections must already be prepared. Local image files alone do not automatically register assets or generate embeddings.
 
+### Enable interactive XAI
+
+Ranking explanations require a complete captured recommendation response,
+not online model inference. For catalog-backed visual LIME, install the
+existing vision, IAQA, database and XAI extras, prepare the registered images
+and pinned checkpoints, and enable the visual service explicitly in the
+backend terminal before starting a single-worker API:
+
+```powershell
+$env:VAI_XAI_VISUAL_ENABLED = "1"
+$env:VAI_IAQA_ENABLED = "1"
+$env:VAI_IAQA_DEVICE = "cpu"
+$env:VAI_IAQA_THREADS = "4"
+$env:HF_HUB_OFFLINE = "1"
+python -m uvicorn visual_asset_intelligence.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+With the prepared evaluation library, also set the database and vector-storage
+overrides above and the existing local Hugging Face cache variables. Visual
+LIME is disabled by default; enabling it does not enable AI Assistant or
+document QA. See the [XAI dashboard guide](docs/xai_dashboard.md).
+
 ### Enable the AI Assistant and document search
 
 For the isolated evaluation catalog, use the CPU-local configuration in
@@ -662,13 +715,19 @@ Choose new output directories for each visual or reporting run. Use the same Num
 | POST | `/assistant/cancel` | Cancel a pending confirmation |
 | GET | `/rag/config` | Document intelligence configuration and mode flags |
 | POST | `/rag/query` | Verified source search or explicitly enabled experimental QA |
+| GET | `/xai/config` | Ranking operations and opt-in visual availability |
+| POST | `/xai/ranking/attribution` | Audited realized contributions and pairwise differences |
+| POST | `/xai/ranking/shap` | Reference-relative exact Shapley values |
+| POST | `/xai/ranking/what-if` | Conditional replay of the returned candidate set |
+| POST | `/xai/ranking/counterfactual` | Bounded one-feature rank goal |
+| POST | `/xai/visual/lime` | Opt-in fixed-scene LIME for one registered prediction |
 | POST | `/profiles` | Create preference profile |
 | GET | `/profiles` | List profiles with pagination |
 | GET | `/profiles/{profile_id}` | Retrieve profile |
 | PUT | `/profiles/{profile_id}` | Replace profile |
 | DELETE | `/profiles/{profile_id}` | Delete profile |
 
-Optional endpoints depend on installed dependencies and local configuration. Consult Swagger UI for request schemas and available routes. The advanced XAI methods described above are currently offline CLI workflows, not additional REST endpoints.
+Optional endpoints depend on installed dependencies and local configuration. Consult Swagger UI for request schemas and available routes. The XAI routes are read-only and have separate request, resource and evidence bounds; visual inference is explicitly opt-in.
 
 ## Testing and reproducibility
 
@@ -699,7 +758,7 @@ python -m scripts.validate_personalized_api
 
 The earlier personalization evaluation scripts use the local 20-image benchmark and its recorded model version. Adapt these constants for other datasets or checkpoints. For the comprehensive evaluation, follow [the evaluation protocol](docs/recommendation_evaluation.md).
 
-Dashboard tests cover payload contracts, HTTP client failure handling, asset metadata API contracts, vector storage selection, aggregate evaluation data and an offline Streamlit analytics smoke test. These tests do not require local datasets or research checkpoints.
+Dashboard tests cover payload contracts, HTTP client failure handling, asset metadata API contracts, vector storage selection, aggregate evaluation data, offline Streamlit smoke tests, XAI result identity and explicit execution, and backend-bound cross-page selection. These tests do not require local datasets or research checkpoints.
 
 The XAI regression suite validates ranking reconstruction, nested preference attribution, reference-based SHAP, counterfactual grid boundaries, region masks, synthetic local fidelity, stability and offline evidence reporting. Install the evaluation/XAI extras for optional numerical and plotting tests. The automated test fixtures need no actual research checkpoints or dataset downloads.
 
@@ -707,11 +766,20 @@ The XAI regression suite validates ranking reconstruction, nested preference att
 python -m pytest tests/test_xai_attribution.py tests/test_xai_shap.py tests/test_xai_visual_lime.py tests/test_xai_counterfactual.py tests/test_xai_evaluation.py tests/test_xai_visual_evaluation.py tests/test_xai_reporting.py -q
 ```
 
+The XAI HTTP and interactive dashboard tests use synthetic evidence, fake local
+predictors and mocked transport. They exercise configuration, numerical parity,
+bounded previews, rejected manipulated evidence, stale-result handling and
+cross-page selection without loading research checkpoints.
+
+```powershell
+python -m pytest tests/test_xai_api.py tests/test_xai_visual_api.py tests/test_xai_dashboard.py tests/test_xai_navigation.py -q
+```
+
 Actual-model engineering results are recorded separately in the [XAI evaluation report](docs/evaluation/xai/report.md); operational success and synthetic test coverage do not establish explanation accuracy.
 
 ## Continuous integration and containerization
 
-GitHub Actions runs Linux-based code quality checks, automated tests, optional dependency integration tests, PostgreSQL integration tests, evaluation and XAI reproducibility tests, Docker builds, and API container smoke tests. Dependabot manages dependency update proposals. The evaluation job runs the XAI regression suite with the optional evaluation and XAI dependencies, without research data or model checkpoints.
+GitHub Actions runs Linux-based code quality checks, automated tests, optional dependency integration tests, PostgreSQL integration tests, evaluation and XAI reproducibility tests, Docker builds, and API container smoke tests. Dependabot manages dependency update proposals. The evaluation job runs the XAI regression suite with the optional evaluation and XAI dependencies, without research data or model checkpoints. The dashboard dependency job explicitly exercises the XAI HTTP and Streamlit contracts using model-free fixtures.
 
 The Dockerfile provides a reproducible base API container. Local Docker Desktop is not required.
 
@@ -776,6 +844,8 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Counterfactual ranking](docs/xai_counterfactual.md) | What-if simulation, replay and bounded rank goals |
 | [XAI evaluation protocol](docs/xai_evaluation.md) | Numerical verification, stratified fidelity, stability and perturbation experiments |
 | [XAI reporting guide](docs/xai_reporting.md) | Offline evidence replay and aggregate publication |
+| [Explainable AI API](docs/xai_api.md) | Bounded ranking and opt-in registered-asset visual explanation contracts |
+| [Interactive XAI dashboard](docs/xai_dashboard.md) | Attribution, SHAP, scenarios, visual fidelity and cross-page navigation |
 | [Phase 4 XAI evaluation results](docs/evaluation/xai/report.md) | Verified numerical, visual and computational benchmark results |
 
 ## Development roadmap
@@ -786,7 +856,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | 1 | Visual retrieval MVP | Completed - v0.1.0 |
 | 2 | Multimodal intelligence and recommendation | Completed - v0.2.0 |
 | 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | Completed and locally evaluated - v0.3.0 |
-| 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | In progress - offline XAI and evaluation implemented; API/dashboard and v0.4.0 pending |
+| 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | In progress - XAI methods, evaluation and API/dashboard implemented; final release validation pending |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
 | 6 | Full containerized deployment and Microsoft Azure integration | Planned |
 
@@ -837,7 +907,7 @@ Phase 3 is complete and released in v0.3.0. Experimental QA remains opt-in and i
 - [x] Visual LIME for the scene-aware IAQA model (#88)
 - [x] Counterfactual and what-if ranking analysis (#89)
 - [x] Comprehensive XAI evaluation and aggregate reporting (#90; implemented and locally evaluated)
-- [ ] Explainability REST API and interactive XAI dashboard (#91)
+- [x] Explainability REST API and interactive XAI dashboard (#91; implemented and locally validated)
 - [ ] Final validation, documentation and release v0.4.0 (#92)
 
 The checked items represent implemented and locally validated functionality, not a claim that every corresponding GitHub issue has already been closed. The latest stable release remains v0.3.0.
@@ -854,7 +924,7 @@ The checked items represent implemented and locally validated functionality, not
 - Generated VLM observations are unreviewed, can be incorrect or truncated, and cover only the local engineering pilot. They do not replace dedicated scene and aesthetic predictions; no human-annotated caption/object accuracy assessment is established.
 - Small local LLMs can produce schema-valid but incorrect values or unsupported prose. Rules and clarification protect tool execution; they do not prove semantic correctness. The HTTP fallback was not validated for successful inference in the recorded run.
 - The assistant is local and single-user, not authenticated or suitable for public deployment. Unrestricted text-to-SQL is intentionally unsupported. Document search is supported, but experimental extractive QA answers few of the authored questions and defaults to off. General free-form answer synthesis, adaptive ANN–SNN serving and cloud deployment remain future capabilities.
-- Advanced XAI is available through offline CLI workflows; dedicated explanation APIs and dashboard integration are not yet implemented. Exact ranking and SHAP explanations depend on the recorded returned-candidate set and applicable criterion/reference policy. Counterfactual rank changes are conditional grid simulations, not full-catalog or feasible physical image-edit guarantees.
+- Advanced XAI is available via offline CLI workflows, bounded REST APIs and a local dashboard. Ranking API evidence is client supplied and numerically audited, not authenticated. Visual LIME requires a matching stored prediction, unchanged source image and pinned checkpoint. Exact ranking and SHAP explanations depend on the recorded returned-candidate set and applicable criterion/reference policy. Counterfactual rank changes are conditional grid simulations, not full-catalog or feasible physical image-edit guarantees.
 - Visual LIME fixes the original predicted scene and uses local image perturbations. Explanations depend on segmentation, baseline, seeds and model checkpoint. The ten-scene benchmark uses one eligible image per reference scene, two seeds and two random ordering controls; it excludes 38 unlabeled manifest images and is not representative of the whole dataset. Positive perturbation advantages do not establish causal feature importance or human agreement.
 - Local reports and evidence checks validate captured computations, not the authenticity of arbitrary source data or an independent re-run of model inference. The aggregate reporting command reads saved model scores rather than running the IAQA network again.
 

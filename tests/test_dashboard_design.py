@@ -56,7 +56,7 @@ def test_home_live_metrics_without_decorative_asset_requests(monkeypatch):
         ("/assistant/config", {}),
         ("/rag/config", {}),
     ]
-    assert len(app.get("page_link")) == 7
+    assert len(app.get("page_link")) == 8
     assert [title.value for title in app.title] == ["Visual Asset Intelligence"]
     assert any("Semantic stats" in warning.value for warning in app.warning)
     assert any("Backend connected" in success.value for success in app.success)

@@ -94,3 +94,9 @@ def use_asset_for_assistant(asset_id, backend):
         "backend": backend,
     }
     st.switch_page("pages/6_AI_Assistant.py")
+
+
+def open_xai_selection(selection):
+    """Navigate with validated, one-shot context; computation remains manual."""
+    st.session_state["pending_xai_navigation"] = selection
+    st.switch_page("pages/7_Explainable_AI.py")

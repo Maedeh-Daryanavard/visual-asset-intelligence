@@ -9,7 +9,14 @@ from frontend.api_client import ApiError
 from frontend.charts import attribute_chart
 from frontend.recommendation_payloads import validate_asset_id
 from frontend.search_payloads import prepare_image
-from frontend.ui import get_client, init_page, number, show_thumbnail
+from frontend.ui import (
+    get_client,
+    init_page,
+    number,
+    open_xai_selection,
+    show_thumbnail,
+)
+from frontend.xai_navigation import aesthetic_visual_handoff
 
 init_page(
     "Aesthetic Intelligence",
@@ -126,6 +133,15 @@ with result_panel, st.container(border=True):
             "Model inference time", number(result["inference_time_ms"], " ms", 1)
         )
         st.caption(f"API round-trip: {saved['elapsed'] * 1000:.1f} ms")
+        if mode == "Stored prediction":
+            try:
+                selection = aesthetic_visual_handoff(saved, client.base_url, asset_id)
+            except ValueError:
+                selection = None
+            if selection is not None and st.button(
+                "Explain image (LIME)", key="aesthetic_xai_visual"
+            ):
+                open_xai_selection(selection)
         st.subheader("Attribute analysis")
         st.altair_chart(attribute_chart(result["attributes"]), use_container_width=True)
         with st.expander("Attribute values"):

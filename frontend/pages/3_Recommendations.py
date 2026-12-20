@@ -18,9 +18,14 @@ from frontend.ui import (
     get_client,
     init_page,
     number,
+    open_xai_selection,
     selected_filters,
     show_thumbnail,
     use_asset_for_aesthetics,
+)
+from frontend.xai_navigation import (
+    ranking_handoff,
+    recommendation_visual_handoff,
 )
 
 init_page(
@@ -269,6 +274,27 @@ if saved and saved["signature"] == identity and saved["backend"] == client.base_
                     "Aesthetic details", key=f"rec_asset_detail_{result['asset_id']}"
                 ):
                     use_asset_for_aesthetics(result["asset_id"])
+                if st.button(
+                    "Explain ranking", key=f"rec_xai_rank_{result['asset_id']}"
+                ):
+                    try:
+                        selection = ranking_handoff(
+                            saved, client.base_url, result["rank"]
+                        )
+                    except ValueError as exc:
+                        st.warning(str(exc))
+                    else:
+                        open_xai_selection(selection)
+                try:
+                    visual_selection = recommendation_visual_handoff(
+                        result, client.base_url
+                    )
+                except ValueError:
+                    visual_selection = None
+                if visual_selection is not None and st.button(
+                    "Explain image (LIME)", key=f"rec_xai_visual_{result['asset_id']}"
+                ):
+                    open_xai_selection(visual_selection)
             with details:
                 st.text(f"{result['rank']}. {result['filename']}")
                 c1, c2, c3 = st.columns(3)
