@@ -6,9 +6,9 @@ Visual Asset Intelligence transforms image collections into searchable visual as
 
 The project extends doctoral research in image aesthetic quality assessment and adaptive deep learning toward production-oriented AI engineering. It integrates research models with persistent databases, REST APIs, automated testing, and reproducible CPU benchmarks. The explainability layer distinguishes mathematical recommendation-score explanations from local visual explanations of the underlying scene-aware aesthetic model.
 
-**Latest stable release:** v0.3.0 — Phases 0–3 completed.
+**Project version:** v0.4.0 — Explainable AI & Counterfactual Analysis (Phases 0–4).
 
-**Current development:** Phase 4 — Explainable AI & Counterfactual Analysis (in progress). Exact ranking and preference attribution, reference-relative SHAP, fixed-scene visual LIME, what-if/counterfactual ranking, and comprehensive offline XAI evaluation are implemented and locally validated. Read-only XAI API routes, interactive dashboard explanations and cross-page navigation are implemented and locally checked. Final integrated validation and release v0.4.0 remain pending.
+The Phase 4 release includes exact ranking and preference attribution, reference-relative SHAP, fixed-scene visual LIME, conditional what-if and counterfactual ranking, reproducible XAI evaluation, and read-only explanation APIs with an interactive dashboard. Follow the [release validation and publication procedure](docs/xai_release.md) for the final checks. See [GitHub Releases](https://github.com/Maedeh-Daryanavard/visual-asset-intelligence/releases) for published tags.
 
 - [Recommendation evaluation (Phase 2)](docs/evaluation/results.md)
 - [Multimodal assistant evaluation (Phase 3)](docs/evaluation/phase3_results.md)
@@ -23,7 +23,7 @@ The AI Assistant offers confirmed image catalog operations and document source s
 
 ## Earlier dashboard screenshots (v0.2.0)
 
-These screenshots illustrate the previous release; v0.3.0 uses the refreshed shared theme and adds the AI Assistant workspace.
+These screenshots illustrate the earlier v0.2.0 release. The v0.3.0 shared dark theme and AI Assistant are retained in v0.4.0, which adds the interactive Explainable AI workspace.
 
 ### Dashboard Overview
 ![Dashboard Overview](docs/images/dashboard-overview-v020.png)
@@ -581,7 +581,7 @@ document QA. See the [XAI dashboard guide](docs/xai_dashboard.md).
 
 For the isolated evaluation catalog, use the CPU-local configuration in
 [Assistant dashboard](docs/assistant_dashboard.md). Prepare the current
-release document corpus and index in `outputs/evaluation/rag_v030` as
+release document corpus and index in `outputs/evaluation/rag_v040` as
 described in [Document corpus](docs/rag_corpus.md), then start the backend
 and dashboard from the repository root. Generation, assistant routing
 and document intelligence are opt-in. The recommended assistant mode is
@@ -847,6 +847,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | [Explainable AI API](docs/xai_api.md) | Bounded ranking and opt-in registered-asset visual explanation contracts |
 | [Interactive XAI dashboard](docs/xai_dashboard.md) | Attribution, SHAP, scenarios, visual fidelity and cross-page navigation |
 | [Phase 4 XAI evaluation results](docs/evaluation/xai/report.md) | Verified numerical, visual and computational benchmark results |
+| [v0.4.0 release validation](docs/xai_release.md) | Evidence replay, regression tests, local smoke tests and release procedure |
 
 ## Development roadmap
 
@@ -856,7 +857,7 @@ The base container smoke test does not constitute a full deployment of the optio
 | 1 | Visual retrieval MVP | Completed - v0.1.0 |
 | 2 | Multimodal intelligence and recommendation | Completed - v0.2.0 |
 | 3 | VLM metadata, LLM tool routing, SQL reasoning and document RAG | Completed and locally evaluated - v0.3.0 |
-| 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | In progress - XAI methods, evaluation and API/dashboard implemented; final release validation pending |
+| 4 | Advanced explainability, SHAP, LIME and counterfactual analysis | Implemented and locally evaluated - v0.4.0 (see release validation) |
 | 5 | MLflow, efficient hybrid ANN–SNN serving, model monitoring and version management | Planned |
 | 6 | Full containerized deployment and Microsoft Azure integration | Planned |
 
@@ -908,9 +909,8 @@ Phase 3 is complete and released in v0.3.0. Experimental QA remains opt-in and i
 - [x] Counterfactual and what-if ranking analysis (#89)
 - [x] Comprehensive XAI evaluation and aggregate reporting (#90; implemented and locally evaluated)
 - [x] Explainability REST API and interactive XAI dashboard (#91; implemented and locally validated)
-- [ ] Final validation, documentation and release v0.4.0 (#92)
 
-The checked items represent implemented and locally validated functionality, not a claim that every corresponding GitHub issue has already been closed. The latest stable release remains v0.3.0.
+The checked items represent implemented and locally validated functionality. Issue #92 tracks the final validation, documentation and publication of v0.4.0; see the [release checklist](docs/xai_release.md). Published releases and issue status are recorded on GitHub.
 
 ## Current limitations
 

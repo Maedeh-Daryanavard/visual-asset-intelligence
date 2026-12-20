@@ -1,10 +1,13 @@
 # Local document corpus and RAG benchmark
 
-The original Step 71.A experiments used the 12-source corpus. For v0.3.0,
-regenerate the allow-listed documents in a separate release artifact
-directory after changing the README or other indexed files. Historical
-hashes and evaluation results remain associated with the frozen source
-revision; see [Phase 3 evaluation](evaluation/phase3_results.md).
+The original Step 71.A experiments used the 12-source corpus. For v0.4.0,
+regenerate the same allow-listed documents in a separate release artifact
+directory after changing the README or other indexed files. Preserve both
+`outputs/evaluation/rag` and `outputs/evaluation/rag_v030` for historical
+reproduction. Historical hashes and evaluation results remain associated
+with their source revisions; see [Phase 3 evaluation](evaluation/phase3_results.md).
+The new XAI-specific guides and evaluation reports are not added to the
+allowlist in this release.
 
 Issues #74 and #75 are implemented incrementally on one branch. This first
 stage produces a deterministic document corpus and authored retrieval
@@ -81,15 +84,15 @@ as proof. Questions and anchors are not included in the indexed sources.
 ## Prepare current release documents on Windows
 
 From the repository root, stop the API and dashboard first. Do not write
-over the frozen `outputs/evaluation/rag` artifacts. The allowlist remains
+over the frozen `outputs/evaluation/rag` or v0.3.0 release artifacts. The allowlist remains
 the same 12 sources; authored question specifications and evaluation
 reports are not indexed. To reproduce the historical benchmark, use its
 frozen source tree instead (see the Phase 3 evaluation).
 
 ```powershell
 python -m pytest tests/test_rag_corpus.py -q
-python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag_v030
-python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag_v030 --verify-only
+python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag_v040
+python -m scripts.prepare_rag_corpus --sources docs/rag_sources.json --questions docs/rag_questions.json --output-dir outputs/evaluation/rag_v040 --verify-only
 ```
 
 All commands are CPU-only, require no models or additional packages, and
@@ -103,9 +106,9 @@ After corpus preparation, build and verify the release index separately:
 
 ```powershell
 $env:HF_HUB_OFFLINE = "1"
-python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v030 --threads 4 --batch-size 8
-python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v030 --threads 4 --batch-size 8
-python -m scripts.evaluate_document_retrieval --artifact-dir outputs/evaluation/rag_v030 --threads 4 --batch-size 8
+python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v040 --threads 4 --batch-size 8
+python -m scripts.build_document_index --artifact-dir outputs/evaluation/rag_v040 --threads 4 --batch-size 8
+python -m scripts.evaluate_document_retrieval --artifact-dir outputs/evaluation/rag_v040 --threads 4 --batch-size 8
 ```
 
 The second index build should reuse the embedding cache and insert zero

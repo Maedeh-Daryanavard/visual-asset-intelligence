@@ -43,7 +43,7 @@ $env:HF_HUB_CACHE = "D:\AIModels\huggingface\hub"
 $env:HF_HUB_OFFLINE = "1"
 $env:VAI_RAG_ENABLED = "1"
 $env:VAI_RAG_EXPERIMENTAL_QA = "0"
-$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag_v030"
+$env:VAI_RAG_ARTIFACT_DIR = "outputs/evaluation/rag_v040"
 $env:VAI_RAG_THREADS = "4"
 python -m uvicorn visual_asset_intelligence.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
@@ -105,7 +105,7 @@ messages without local paths. Successful responses use no-store.
 With the server running, use another terminal (repository root):
 
 ```powershell
-python -m scripts.check_rag_api --artifact-dir outputs/evaluation/rag_v030 --base-url http://127.0.0.1:8000 --output outputs/evaluation/rag_v030/rag_api_validation.json
+python -m scripts.check_rag_api --artifact-dir outputs/evaluation/rag_v040 --base-url http://127.0.0.1:8000 --output outputs/evaluation/rag_v040/rag_api_validation.json
 ```
 
 Add --experimental-qa only for a server with the experimental reader enabled.
@@ -115,7 +115,8 @@ and negative development probes, rejects malformed input and checks corpus
 and embedding-cache fingerprints remain unchanged. The two reader quality
 probes are reported separately from successful API execution.
 
-Preserve prior evaluation reports in `outputs/evaluation/rag`. Edits to
+Preserve prior evaluation reports in `outputs/evaluation/rag` and
+`outputs/evaluation/rag_v030`. Edits to
 indexed documents make an existing corpus stale, so use the rebuilt release
 index. This guide is not part of the 12-source allowlist. Fresh-question
 results are documented in the [Phase 3 evaluation](evaluation/phase3_results.md).
