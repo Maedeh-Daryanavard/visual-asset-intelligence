@@ -1,0 +1,50 @@
+name: MLOps Integration
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+      - "chore/**"
+      - "fix/**"
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  mlflow-tracking-tests:
+    name: MLflow and SQLite Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      MLFLOW_DISABLE_TELEMETRY: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install MLOps dependencies
+        run: |
+          python -m pip install -e ".[mlops]"
+          python -m pip check
+
+      - name: Verify MLflow installation
+        run: |
+          python -c "import mlflow; print(mlflow.__version__)"
+
+      - name: Run MLflow integration tests
+        run: |
+          python -m unittest discover \
+            -s tests \
+            -p test_mlops_tracking.py \
+            -v
