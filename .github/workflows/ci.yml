@@ -470,6 +470,8 @@ jobs:
             tests/test_scene_classifier.py \
             tests/test_aesthetics.py \
             tests/test_iaqa_service.py \
+            tests/test_hybrid_student_config.py \
+            tests/test_hybrid_student_inference.py \
             tests/test_aesthetic_api.py \
             -v -rs \
             --cov=visual_asset_intelligence.models \
