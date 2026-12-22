@@ -23,6 +23,7 @@ DEFAULT_TEACHER_CHECKPOINT = Path(
     "weights/iaqa/vit_small_patch14_dinov2_multicol_best.pt"
 )
 DEFAULT_SCENE_CHECKPOINT = Path("weights/scene/best.pt")
+DEFAULT_STUDENT_CHECKPOINT = Path("weights/iaqa/student/deploy_hybrid_snn.pt")
 MAX_RECORD_BYTES = 64 * 1024
 
 # Code involved in the v0.4.0 teacher inference pipeline. The list is explicit
@@ -43,6 +44,30 @@ TEACHER_SOURCE_FILES = tuple(
             "preprocessing/image.py",
             "schemas/aesthetics.py",
             "services/iaqa_runtime.py",
+            "services/iaqa_service.py",
+        )
+    )
+)
+
+# The student descriptor covers the declared scene-classifier composition
+# and standalone student inference code, not a serving selection policy.
+STUDENT_SOURCE_FILES = tuple(
+    sorted(
+        f"src/visual_asset_intelligence/{name}"
+        for name in (
+            "datasets/aadb.py",
+            "ingestion/hashing.py",
+            "ingestion/validator.py",
+            "models/hybrid_student/__init__.py",
+            "models/hybrid_student/architecture.py",
+            "models/hybrid_student/config.py",
+            "models/hybrid_student/predictor.py",
+            "models/iaqa/preprocessing.py",
+            "models/scene/classifier.py",
+            "models/scene/labels.py",
+            "models/scene/preprocessing.py",
+            "preprocessing/image.py",
+            "schemas/aesthetics.py",
             "services/iaqa_service.py",
         )
     )
@@ -111,12 +136,58 @@ class TeacherDescriptor(StrictRecord):
         return f"pipeline-sha256-{digest}"
 
 
+class StudentDescriptor(StrictRecord):
+    """Declared v3 student contract; no model runtime is imported."""
+
+    schema_version: int = Field(default=1, ge=1, le=1)
+    adapter: Literal["scene-aware-hybrid-snn-v3"] = "scene-aware-hybrid-snn-v3"
+    model_name: Literal["scene-aware-hybrid-snn"] = "scene-aware-hybrid-snn"
+    output_contract: Literal["iaqa-native-v1"] = "iaqa-native-v1"
+    architecture: Literal["resnet18_2x2_plus_two_IF_head_v3"] = (
+        "resnet18_2x2_plus_two_IF_head_v3"
+    )
+    time_steps: Literal[4] = 4
+    student_image_size: Literal[280] = 280
+    teacher_image_size: Literal[336] = 336
+    tta_views: Literal[2] = 2
+    deployment_parameters: Literal[12380876] = 12_380_876
+    aesthetic_checkpoint: FileFingerprint
+    scene_checkpoint: FileFingerprint
+    source_files: tuple[SourceFingerprint, ...]
+    attribute_names: tuple[str, ...] = ATTRIBUTES
+    scene_labels: tuple[str, ...] = SCENE_LABELS
+
+    @model_validator(mode="after")
+    def validate_contract(self):
+        if self.aesthetic_checkpoint.sha256 == self.scene_checkpoint.sha256:
+            raise ValueError("Aesthetic and scene checkpoint bytes must differ.")
+        if tuple(item.path for item in self.source_files) != STUDENT_SOURCE_FILES:
+            raise ValueError("Unexpected student source-file inventory.")
+        if self.attribute_names != ATTRIBUTES or self.scene_labels != SCENE_LABELS:
+            raise ValueError("Unexpected student output contract.")
+        return self
+
+    @property
+    def model_version(self) -> str:
+        return f"sha256-{self.aesthetic_checkpoint.sha256}"
+
+    @property
+    def pipeline_version(self) -> str:
+        digest = hashlib.sha256(_canonical(self.model_dump(mode="json"))).hexdigest()
+        return f"pipeline-sha256-{digest}"
+
+
+Descriptor = Annotated[
+    TeacherDescriptor | StudentDescriptor, Field(discriminator="adapter")
+]
+
+
 class ModelRecord(StrictRecord):
     """Self-verifying record envelope; no checkpoint locations are stored."""
 
     model_version: LegacyVersion
     pipeline_version: PipelineVersion
-    descriptor: TeacherDescriptor
+    descriptor: Descriptor
 
     @model_validator(mode="after")
     def verify_identity(self):
@@ -128,7 +199,7 @@ class ModelRecord(StrictRecord):
         return self
 
     @classmethod
-    def from_descriptor(cls, descriptor: TeacherDescriptor):
+    def from_descriptor(cls, descriptor: TeacherDescriptor | StudentDescriptor):
         return cls(
             model_version=descriptor.model_version,
             pipeline_version=descriptor.pipeline_version,
@@ -202,6 +273,29 @@ def build_teacher_record(
         aesthetic_checkpoint=fingerprint_checkpoint(root / checkpoint),
         scene_checkpoint=fingerprint_checkpoint(root / scene_checkpoint),
         source_files=sources,
+    )
+    return ModelRecord.from_descriptor(descriptor)
+
+
+def build_student_record(
+    root: Path,
+    checkpoint: Path = DEFAULT_STUDENT_CHECKPOINT,
+    scene_checkpoint: Path = DEFAULT_SCENE_CHECKPOINT,
+    *,
+    expected_sha256: str,
+) -> ModelRecord:
+    """Fingerprint a previously validated, operator-selected student export."""
+    if not re.fullmatch(r"[a-f0-9]{64}", expected_sha256):
+        raise RegistryError("Expected a lowercase student checkpoint SHA256.")
+    weight = fingerprint_checkpoint(root / checkpoint)
+    if weight.sha256 != expected_sha256:
+        raise RegistryError("Student checkpoint SHA256 mismatch.")
+    descriptor = StudentDescriptor(
+        aesthetic_checkpoint=weight,
+        scene_checkpoint=fingerprint_checkpoint(root / scene_checkpoint),
+        source_files=tuple(
+            fingerprint_source(root, name) for name in STUDENT_SOURCE_FILES
+        ),
     )
     return ModelRecord.from_descriptor(descriptor)
 
