@@ -472,6 +472,8 @@ jobs:
             tests/test_iaqa_service.py \
             tests/test_hybrid_student_config.py \
             tests/test_hybrid_student_inference.py \
+            tests/test_multi_model_runtime.py \
+            tests/test_multi_model_api.py \
             tests/test_aesthetic_api.py \
             -v -rs \
             --cov=visual_asset_intelligence.models \

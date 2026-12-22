@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -40,6 +41,10 @@ class Settings(BaseSettings):
     iaqa_enabled: bool = False
     iaqa_device: str = "cpu"
     iaqa_threads: int = 4
+    iaqa_default_model: Literal["teacher", "student"] = "teacher"
+    iaqa_student_enabled: bool = False
+    iaqa_student_checkpoint: Path = Path("weights/iaqa/student/deploy_hybrid_snn.pt")
+    iaqa_student_sha256: str | None = None
 
     iaqa_checkpoint: Path = Path(
         "weights/iaqa/vit_small_patch14_dinov2_multicol_best.pt"

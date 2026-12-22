@@ -1,16 +1,13 @@
 """End-to-end scene-aware aesthetic prediction service."""
 
+from __future__ import annotations
+
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from visual_asset_intelligence.ingestion.hashing import (
     calculate_sha256,
-)
-from visual_asset_intelligence.models.iaqa.predictor import (
-    IAQAPredictor,
-)
-from visual_asset_intelligence.models.scene.classifier import (
-    SceneClassifier,
 )
 from visual_asset_intelligence.preprocessing.image import (
     load_rgb_image,
@@ -21,6 +18,13 @@ from visual_asset_intelligence.schemas.aesthetics import (
     ScenePrediction,
 )
 
+if TYPE_CHECKING:
+    from visual_asset_intelligence.models.hybrid_student.predictor import (
+        HybridStudentPredictor,
+    )
+    from visual_asset_intelligence.models.iaqa.predictor import IAQAPredictor
+    from visual_asset_intelligence.models.scene.classifier import SceneClassifier
+
 
 class IAQAService:
     """Combine scene classification and aesthetic assessment."""
@@ -28,7 +32,7 @@ class IAQAService:
     def __init__(
         self,
         scene_classifier: SceneClassifier,
-        predictor: IAQAPredictor,
+        predictor: IAQAPredictor | HybridStudentPredictor,
     ) -> None:
         self.scene_classifier = scene_classifier
         self.predictor = predictor
