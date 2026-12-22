@@ -94,6 +94,8 @@ jobs:
             tests/test_xai_evaluation.py \
             tests/test_xai_visual_evaluation.py \
             tests/test_xai_reporting.py \
+            tests/test_teacher_student_benchmark.py \
+            tests/test_teacher_student_reporting.py \
             -v -rs
 
   docker-build:

@@ -4,6 +4,8 @@ import copy
 import hashlib
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -238,23 +240,51 @@ class TrackingTests(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("mlflow"), "Optional MLflow extra")
     def test_real_sqlite_tracking(self):
-        from mlflow import MlflowClient
+        # MLflow caches SQLAlchemy engines for the process lifetime. On Windows,
+        # their open SQLite handles prevent TemporaryDirectory cleanup. Keep the
+        # integration work in a child process and remove the fixture after exit.
+        evidence_path = self.root / "tracking_evidence.json"
+        evidence_path.write_text(json.dumps(self.prepare()), encoding="utf-8")
+        script = """
+import json
+import sys
+import unittest
+from pathlib import Path
 
-        evidence = self.prepare()
-        directory = self.root / "tracking"
-        first = log_evidence(evidence, directory)
-        second = log_evidence(evidence, directory)
-        self.assertNotEqual(first, second)
-        uri, _ = local_locations(directory)
-        client = MlflowClient(tracking_uri=uri)
-        for run_id in (first, second):
-            run = client.get_run(run_id)
-            self.assertEqual(run.info.status, "FINISHED")
-            self.assertEqual(run.data.metrics, evidence["metrics"])
-            downloaded = client.download_artifacts(run_id, "evidence.json")
-            self.assertEqual(
-                json.loads(Path(downloaded).read_text(encoding="utf-8")), evidence
-            )
+from mlflow import MlflowClient
+from visual_asset_intelligence.mlops.tracking import local_locations, log_evidence
+
+check = unittest.TestCase()
+evidence = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+directory = Path(sys.argv[2])
+first = log_evidence(evidence, directory)
+second = log_evidence(evidence, directory)
+check.assertNotEqual(first, second)
+uri, _ = local_locations(directory)
+client = MlflowClient(tracking_uri=uri)
+for run_id in (first, second):
+    run = client.get_run(run_id)
+    check.assertEqual(run.info.status, "FINISHED")
+    check.assertEqual(run.data.metrics, evidence["metrics"])
+    downloaded = client.download_artifacts(run_id, "evidence.json")
+    check.assertEqual(
+        json.loads(Path(downloaded).read_text(encoding="utf-8")), evidence
+    )
+"""
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                script,
+                str(evidence_path),
+                str(self.root / "tracking"),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
