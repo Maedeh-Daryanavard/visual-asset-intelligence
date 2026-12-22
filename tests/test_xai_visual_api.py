@@ -240,15 +240,33 @@ class SharedInferenceLockTests(unittest.TestCase):
 
         from visual_asset_intelligence.services import iaqa_runtime
 
-        predictor = object()
-        service = SimpleNamespace(predictor=predictor)
-        with patch.object(iaqa_runtime, "get_iaqa_service", return_value=service):
-            with self.assertRaises(ValueError):
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / "checkpoint"
+            checkpoint.write_bytes(b"synthetic")
+            settings = SimpleNamespace(
+                iaqa_enabled=True,
+                iaqa_student_enabled=False,
+                iaqa_default_model="teacher",
+                iaqa_device="cpu",
+                iaqa_threads=4,
+                iaqa_checkpoint=checkpoint,
+                scene_checkpoint=checkpoint,
+                iaqa_student_checkpoint=checkpoint,
+                iaqa_student_sha256=None,
+            )
+            predictor = FakePredictor()
+            service = SimpleNamespace(predictor=predictor)
+            slot = iaqa_runtime.ModelSlot(lambda settings, model: service)
+            with (
+                patch.object(iaqa_runtime, "_slot", slot),
+                patch.object(iaqa_runtime, "get_settings", return_value=settings),
+            ):
+                with self.assertRaises(ValueError):
+                    with iaqa_runtime.exclusive_iaqa_predictor() as selected:
+                        self.assertIs(selected, predictor)
+                        with self.assertRaises(iaqa_runtime.IAQABusyError):
+                            with iaqa_runtime.exclusive_iaqa_predictor():
+                                self.fail("Concurrent model acquisition succeeded")
+                        raise ValueError("synthetic failure")
                 with iaqa_runtime.exclusive_iaqa_predictor() as selected:
                     self.assertIs(selected, predictor)
-                    with self.assertRaises(iaqa_runtime.IAQABusyError):
-                        with iaqa_runtime.exclusive_iaqa_predictor():
-                            self.fail("Concurrent model acquisition succeeded")
-                    raise ValueError("synthetic failure")
-            with iaqa_runtime.exclusive_iaqa_predictor() as selected:
-                self.assertIs(selected, predictor)

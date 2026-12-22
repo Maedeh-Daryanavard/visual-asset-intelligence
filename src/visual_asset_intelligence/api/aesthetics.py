@@ -1,9 +1,10 @@
 import logging
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Annotated
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, select
 
 from visual_asset_intelligence.core.config import get_settings
@@ -16,6 +17,7 @@ from visual_asset_intelligence.database.repositories.aesthetic_repository import
     AestheticRepository,
 )
 from visual_asset_intelligence.database.session import create_session
+from visual_asset_intelligence.ingestion.hashing import calculate_sha256
 from visual_asset_intelligence.ingestion.validator import ImageValidationError
 from visual_asset_intelligence.schemas.aesthetics import (
     AestheticPrediction,
@@ -23,9 +25,15 @@ from visual_asset_intelligence.schemas.aesthetics import (
     ScenePrediction,
 )
 from visual_asset_intelligence.services.iaqa_runtime import (
-    get_iaqa_service,
-    is_model_loaded,
+    MODEL_NAMES,
+    IAQABusyError,
+    ModelChoice,
+    acquire_iaqa_service,
+    checked_prediction,
     predict_aesthetics,
+    resolve_model,
+    serving_catalog,
+    serving_info,
 )
 
 logger = logging.getLogger(__name__)
@@ -54,43 +62,43 @@ def validate_asset_id(asset_id: str):
         )
 
 
-def run_prediction(image_path: Path):
+@contextmanager
+def prediction_errors():
     try:
-        return predict_aesthetics(image_path)
-
+        yield
     except ImageValidationError as exc:
         raise HTTPException(
             status_code=400,
             detail=str(exc),
         ) from exc
-
-    except (ImportError, FileNotFoundError, RuntimeError) as exc:
+    except IAQABusyError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail="IAQA inference is busy. Try again later.",
+        ) from exc
+    except (ImportError, OSError, RuntimeError, ValueError) as exc:
         logger.exception("IAQA inference unavailable")
-
         raise HTTPException(
             status_code=503,
             detail="IAQA inference is currently unavailable.",
         ) from exc
 
 
-@router.get("/model-info")
-def model_info():
-    settings = get_settings()
+def run_prediction(image_path: Path, model: ModelChoice | None = None):
+    with prediction_errors():
+        if model is None:
+            return predict_aesthetics(image_path)
+        return predict_aesthetics(image_path, model)
 
-    return {
-        "model_name": "scene-aware-vit",
-        "backbone": "DINOv2 ViT-S/14",
-        "scene_classifier": "ResNet-18",
-        "num_scenes": 10,
-        "num_attributes": 11,
-        "device": settings.iaqa_device,
-        "threads": settings.iaqa_threads,
-        "enabled": settings.iaqa_enabled,
-        "model_loaded": is_model_loaded(),
-        "checkpoints_available": (
-            settings.iaqa_checkpoint.is_file() and settings.scene_checkpoint.is_file()
-        ),
-    }
+
+@router.get("/models")
+def model_catalog():
+    return serving_catalog()
+
+
+@router.get("/model-info")
+def model_info(model: ModelChoice | None = None):
+    return serving_info(model)
 
 
 @router.post(
@@ -99,6 +107,7 @@ def model_info():
 )
 def predict_uploaded_image(
     file: Annotated[UploadFile, File()],
+    model: ModelChoice | None = None,
 ):
     suffix = Path(file.filename or "").suffix.lower()
 
@@ -120,7 +129,7 @@ def predict_uploaded_image(
         image_path = Path(temp_dir) / f"query{suffix}"
         image_path.write_bytes(content)
 
-        result = run_prediction(image_path)
+        result = run_prediction(image_path, model)
 
     # Uploaded images are not automatically registered.
     return result.model_copy(update={"asset_id": None})
@@ -133,6 +142,7 @@ def predict_uploaded_image(
 def predict_registered_asset(
     asset_id: str,
     force: bool = False,
+    model: ModelChoice | None = None,
 ):
     validate_asset_id(asset_id)
 
@@ -160,43 +170,34 @@ def predict_registered_asset(
                 detail="Asset image is missing.",
             )
 
-    try:
-        service = get_iaqa_service()
-    except (ImportError, FileNotFoundError, RuntimeError) as exc:
-        logger.exception("IAQA model unavailable")
+    # Keep identity lookup, inference and save inside one lease. A concurrent
+    # switch cannot make a cache hit or newly saved result belong to another model.
+    with prediction_errors(), acquire_iaqa_service(model) as service:
+        name = service.predictor.model_name
+        version = service.predictor.model_version
+        if not force:
+            with create_session() as session:
+                existing = AestheticRepository(session).get_latest(
+                    asset_id, name, version
+                )
+                if existing is not None:
+                    if calculate_sha256(image_path) != asset_id:
+                        raise HTTPException(
+                            status_code=409, detail="Asset content has changed."
+                        )
+                    return record_to_prediction(existing)
 
-        raise HTTPException(
-            status_code=503,
-            detail="IAQA model is unavailable.",
-        ) from exc
-
-    if not force:
-        with create_session() as session:
-            repository = AestheticRepository(session)
-
-            existing = repository.get_latest(
-                asset_id,
-                service.predictor.model_name,
-                service.predictor.model_version,
+        result = checked_prediction(service, image_path)
+        if result.asset_id != asset_id:
+            raise HTTPException(
+                status_code=409,
+                detail="Asset content has changed.",
             )
 
-            if existing is not None:
-                return record_to_prediction(existing)
-
-    result = run_prediction(image_path)
-
-    if result.asset_id != asset_id:
-        raise HTTPException(
-            status_code=409,
-            detail="Asset content has changed.",
-        )
-
-    with create_session() as session:
-        repository = AestheticRepository(session)
-        repository.save(result)
-        session.commit()
-
-    return result
+        with create_session() as session:
+            AestheticRepository(session).save(result)
+            session.commit()
+        return result
 
 
 def record_to_prediction(record):
@@ -226,13 +227,21 @@ def record_to_prediction(record):
     "/results/{asset_id}",
     response_model=AestheticPrediction,
 )
-def get_aesthetic_result(asset_id: str):
+def get_aesthetic_result(
+    asset_id: str,
+    model: ModelChoice | None = None,
+    model_version: Annotated[str | None, Query(min_length=1, max_length=255)] = None,
+):
     validate_asset_id(asset_id)
+    selected = resolve_model(get_settings(), model)
 
     with create_session() as session:
         statement = (
             select(AestheticPredictionRecord)
-            .where(AestheticPredictionRecord.asset_id == asset_id)
+            .where(
+                AestheticPredictionRecord.asset_id == asset_id,
+                AestheticPredictionRecord.model_name == MODEL_NAMES[selected],
+            )
             .order_by(
                 AestheticPredictionRecord.predicted_at.desc(),
                 AestheticPredictionRecord.id.desc(),
@@ -240,6 +249,10 @@ def get_aesthetic_result(asset_id: str):
             .limit(1)
         )
 
+        if model_version is not None:
+            statement = statement.where(
+                AestheticPredictionRecord.model_version == model_version
+            )
         record = session.scalar(statement)
 
         if record is None:
