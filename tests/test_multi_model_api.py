@@ -25,6 +25,7 @@ from visual_asset_intelligence.database.models import (  # noqa: E402
     AttributePredictionRecord,
 )
 from visual_asset_intelligence.datasets.aadb import ATTRIBUTES  # noqa: E402
+from visual_asset_intelligence.mlops.telemetry import TelemetryStore  # noqa: E402
 from visual_asset_intelligence.schemas.aesthetics import (  # noqa: E402
     AestheticPrediction,
     AttributePrediction,
@@ -240,3 +241,80 @@ def test_busy_and_changed_asset_rejected(catalog):
     catalog.path.write_bytes(b"changed")
     assert client.post(predict).status_code == 409
     assert counts(catalog) == (1, 1, 11)
+
+
+def test_opt_in_monitoring_records_live_and_cached_operations(
+    catalog, monkeypatch, tmp_path
+):
+    directory = tmp_path / "monitoring"
+    monkeypatch.setenv("VAI_MONITORING_ENABLED", "1")
+    monkeypatch.setenv("VAI_MONITORING_DIR", str(directory))
+    monkeypatch.setenv("VAI_MONITORING_MAX_EVENTS", "10")
+    client = catalog.client
+    store = TelemetryStore(directory / "events.sqlite3")
+    asset_url = f"/aesthetics/predict/{catalog.asset_id}"
+
+    assert client.get("/aesthetics/models").status_code == 200
+    assert not store.path.exists()
+    uploaded = client.post(
+        "/aesthetics/predict",
+        params={"model": "student"},
+        files={"file": ("sample.png", catalog.path.read_bytes(), "image/png")},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    assert uploaded.json()["asset_id"] is None
+    assert client.post(asset_url).status_code == 200
+    assert client.post(asset_url).status_code == 200
+    with runtime.acquire_iaqa_service("teacher"):
+        assert client.post(asset_url, params={"model": "student"}).status_code == 429
+    assert client.get(f"/aesthetics/results/{catalog.asset_id}").status_code == 200
+    assert (
+        client.post(
+            "/aesthetics/predict", files={"file": ("bad.txt", b"bad", "text/plain")}
+        ).status_code
+        == 400
+    )
+    events = store.recent()
+    assert [event.outcome for event in events] == [
+        "inferred",
+        "inferred",
+        "cache_hit",
+        "busy",
+    ]
+    assert [event.source for event in events] == [
+        "upload",
+        "registered",
+        "registered",
+        "registered",
+    ]
+    assert [event.model_version for event in events] == [
+        VERSIONS["student"],
+        VERSIONS["teacher"],
+        VERSIONS["teacher"],
+        None,
+    ]
+    assert events[0].inference_ms == 12.0
+    assert events[1].prediction.overall_score == 0.8
+    assert events[2].prediction is None
+    assert events[2].inference_ms is None
+    assert events[3].requested_model == "student"
+    assert catalog.calls == ["student", "teacher"]
+    assert counts(catalog) == (1, 1, 11)
+    assert catalog.asset_id.encode() not in store.path.read_bytes()
+
+
+def test_monitoring_write_failure_preserves_prediction(catalog, monkeypatch, tmp_path):
+    monkeypatch.setenv("VAI_MONITORING_ENABLED", "1")
+    monkeypatch.setenv("VAI_MONITORING_DIR", str(tmp_path / "monitoring"))
+
+    def fail(_store, _event):
+        raise OSError("Simulated telemetry failure.")
+
+    monkeypatch.setattr(TelemetryStore, "append", fail)
+    response = catalog.client.post(
+        "/aesthetics/predict",
+        files={"file": ("sample.png", catalog.path.read_bytes(), "image/png")},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["model_version"] == VERSIONS["teacher"]
+    assert counts(catalog) == (1, 0, 0)

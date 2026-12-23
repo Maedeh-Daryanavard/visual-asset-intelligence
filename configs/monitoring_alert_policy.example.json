@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "min_operations": 20,
+  "min_fresh_inferences": 30,
+  "min_resource_samples": 10,
+  "min_drift_samples": 30,
+  "max_service_error_rate": 0.1,
+  "max_inference_p95_ms": 1000.0,
+  "max_host_ram_p95_percent": 90.0,
+  "max_drift_psi": 0.25,
+  "max_drift_jsd_bits": 0.1
+}

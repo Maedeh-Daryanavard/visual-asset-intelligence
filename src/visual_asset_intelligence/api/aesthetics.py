@@ -19,6 +19,7 @@ from visual_asset_intelligence.database.repositories.aesthetic_repository import
 from visual_asset_intelligence.database.session import create_session
 from visual_asset_intelligence.ingestion.hashing import calculate_sha256
 from visual_asset_intelligence.ingestion.validator import ImageValidationError
+from visual_asset_intelligence.mlops.monitoring import observe_prediction
 from visual_asset_intelligence.schemas.aesthetics import (
     AestheticPrediction,
     AttributePrediction,
@@ -85,10 +86,13 @@ def prediction_errors():
 
 
 def run_prediction(image_path: Path, model: ModelChoice | None = None):
-    with prediction_errors():
+    with observe_prediction("upload", model) as attempt, prediction_errors():
         if model is None:
-            return predict_aesthetics(image_path)
-        return predict_aesthetics(image_path, model)
+            result = predict_aesthetics(image_path)
+        else:
+            result = predict_aesthetics(image_path, model)
+        attempt.completed(result)
+        return result
 
 
 @router.get("/models")
@@ -172,9 +176,14 @@ def predict_registered_asset(
 
     # Keep identity lookup, inference and save inside one lease. A concurrent
     # switch cannot make a cache hit or newly saved result belong to another model.
-    with prediction_errors(), acquire_iaqa_service(model) as service:
+    with (
+        observe_prediction("registered", model) as attempt,
+        prediction_errors(),
+        acquire_iaqa_service(model) as service,
+    ):
         name = service.predictor.model_name
         version = service.predictor.model_version
+        attempt.bind_model(name, version)
         if not force:
             with create_session() as session:
                 existing = AestheticRepository(session).get_latest(
@@ -185,7 +194,9 @@ def predict_registered_asset(
                         raise HTTPException(
                             status_code=409, detail="Asset content has changed."
                         )
-                    return record_to_prediction(existing)
+                    result = record_to_prediction(existing)
+                    attempt.completed(result, cache_hit=True)
+                    return result
 
         result = checked_prediction(service, image_path)
         if result.asset_id != asset_id:
@@ -197,6 +208,7 @@ def predict_registered_asset(
         with create_session() as session:
             AestheticRepository(session).save(result)
             session.commit()
+        attempt.completed(result)
         return result
 
 
