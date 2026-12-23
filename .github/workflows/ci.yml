@@ -96,6 +96,12 @@ jobs:
             tests/test_xai_reporting.py \
             tests/test_teacher_student_benchmark.py \
             tests/test_teacher_student_reporting.py \
+            tests/test_mlops_telemetry.py \
+            tests/test_mlops_performance_monitoring.py \
+            tests/test_mlops_drift.py \
+            tests/test_mlops_monitoring_api.py \
+            tests/test_mlops_monitoring_workload.py \
+            tests/test_mlops_monitoring_reporting.py \
             -v -rs
 
   docker-build:

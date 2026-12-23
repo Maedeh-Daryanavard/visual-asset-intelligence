@@ -15,6 +15,7 @@ from visual_asset_intelligence.api.document_rag import (
     router as document_rag_router,
 )
 from visual_asset_intelligence.api.generation import router as generation_router
+from visual_asset_intelligence.api.monitoring import router as monitoring_router
 from visual_asset_intelligence.api.visual_metadata import (
     router as visual_metadata_router,
 )
@@ -128,6 +129,7 @@ app.include_router(document_rag_router)
 app.include_router(assistant_router)
 app.include_router(visual_metadata_router)
 app.include_router(xai_router)
+app.include_router(monitoring_router)
 
 
 @app.get("/")
